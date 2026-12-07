@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="Latent Attention Models learn geometry- and motion-focused video representations, disentangled from appearance, without any labels.">
+  <meta name="keywords" content="Latent Attention Models, latent action, self-supervised learning, camera pose, optical flow, 3D tracking">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f172a">
+  <title>Latent Attention Models</title>
+
+  <link rel="stylesheet" href="./static/css/bootstrap-4.4.1.css">
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/fontawesome-all.min.css">
+  <link rel="stylesheet" href="./static/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="stylesheet" href="./static/css/latent.css">
+</head>
+<body>
+
+<a class="skip-link" href="#abstract">Skip to content</a>
+
+<nav class="site-nav" aria-label="Primary navigation">
+  <a class="site-mark" href="#top" aria-label="Latent Attention Models home">
+    <span class="site-mark-dot"></span>
+    <span>Latent Attention</span>
+  </a>
+  <div class="site-nav-links">
+    <a href="#abstract">Abstract</a>
+    <a href="#method">Method</a>
+    <a href="#pose">Camera Pose</a>
+    <a href="#results">Results</a>
+    <a href="#scaling">Scaling</a>
+    <a href="#BibTeX">Citation</a>
+  </div>
+  <a class="site-nav-paper" aria-disabled="true" role="link">
+    <i class="ai ai-arxiv" aria-hidden="true"></i>
+    <span>arXiv soon</span>
+  </a>
+</nav>
+
+<section class="project-hero" id="top">
+  <video class="project-hero-video" autoplay loop muted playsinline webkit-playsinline preload="metadata" poster="static/video/hero_poster.jpg" aria-hidden="true">
+    <source src="static/video/hero.mp4" type="video/mp4">
+  </video>
+  <div class="project-hero-scrim" aria-hidden="true"></div>
+  <div class="project-hero-grid" aria-hidden="true"></div>
+  <div class="container is-max-desktop project-hero-content">
+    <div class="venue-pill">
+      <span>Preprint</span>
+      <span>Self-supervised geometry and motion representations</span>
+    </div>
+    <h1 class="project-title">Latent Attention Models</h1>
+    <p class="project-subtitle">Self-Supervised Representation Learning for Geometry Foundation Models</p>
+    <p class="project-lede">
+      Latent tokens that encode where every pixel moves between video frames, learned from 25,000 hours of unlabeled video and disentangled from appearance.
+    </p>
+    <div class="hero-actions" role="group" aria-label="Project links">
+      <a class="hero-action hero-action-primary hero-action-disabled" aria-disabled="true" role="link">
+        <i class="ai ai-arxiv" aria-hidden="true"></i>
+        <span>Paper (soon)</span>
+      </a>
+    </div>
+    <div class="publication-authors hero-authors">
+      <span class="author-block"><a href="https://eric-zqwang.github.io/">Zhengqing Wang</a><sup>1,2</sup></span>
+      <span class="author-block"><a href="https://samwli.github.io/">Samuel Li</a><sup>1</sup></span>
+      <span class="author-block"><a href="https://sites.google.com/view/pujith-kachana/">Pujith Kachana</a><sup>1</sup></span>
+      <span class="author-block"><a href="https://gabriel-huang.github.io/">Jiahui Huang</a><sup>1</sup></span>
+      <span class="author-row-break" aria-hidden="true"></span>
+      <span class="author-block"><a href="https://zhangfuyang.github.io/">Fuyang Zhang</a><sup>1</sup></span>
+      <span class="author-block"><a href="https://stephenjyang.com/">Jiezhi Yang</a><sup>1</sup></span>
+      <span class="author-block"><a href="https://scholar.google.com/citations?user=h-qFKrQAAAAJ&amp;hl=en">Daniel Rebain</a><sup>1</sup></span>
+      <span class="author-block"><a href="https://www.linkedin.com/in/prajwalchidananda/">Prajwal Chidananda</a><sup>1</sup></span>
+      <span class="author-row-break" aria-hidden="true"></span>
+      <span class="author-block"><a href="https://www.linkedin.com/in/saurabh-nair-31a13877/">Saurabh Nair</a><sup>1</sup></span>
+      <span class="author-block"><a href="https://mattabrown.github.io/">Matthew Brown</a><sup>1</sup></span>
+      <span class="author-block"><a href="https://yasu-furukawa.github.io/">Yasutaka Furukawa</a><sup>1,2</sup></span>
+    </div>
+    <div class="hero-affiliations">
+      <span><sup>1</sup>Wayve</span>
+      <span><sup>2</sup>Simon Fraser University</span>
+    </div>
+  </div>
+</section>
+
+<section class="section content-section" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="section-heading is-centered">
+      <p class="section-eyebrow">Abstract</p>
+      <h2 class="title is-3">Self-supervised learning for geometry and motion</h2>
+    </div>
+    <div class="abstract-panel content">
+      <p>
+        We propose Latent Attention Models, a novel self-supervised learning method for geometry- and motion-focused representations disentangled from appearance in videos.
+        Going beyond latent action models (LAMs), we represent dense scene dynamics using a spatiotemporal array of latent tokens that directly encode the cross-frame attention maps computed in standard LAMs, thereby capturing dense correspondences.
+        To prevent appearance leakage, we introduce two key techniques: asymmetric latent spaces between inverse and forward dynamics models, and appearance-free KQ attention for structure-appearance disentanglement.
+        Under controlled evaluation settings, our approach outperforms leading self-supervised methods on nearly all geometry and motion benchmarks.
+        On Sintel Final, we achieve competitive optical flow accuracy against state-of-the-art UFM with 444&times; fewer labeled training pairs, while reducing error by 29% under matched supervision.
+        For camera pose estimation, our approach outperforms all existing state-of-the-art methods, including VGGT-&Omega;, on out-of-distribution hand-mounted camera videos.
+        Our results position Latent Attention Models as a potential new paradigm for self-supervised representation learning focused on geometry and motion.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="section method-section" id="method">
+  <div class="container is-max-desktop">
+    <div class="section-heading is-centered">
+      <p class="section-eyebrow">Method</p>
+      <h2 class="title is-3">From a single action token to a grid of latent attention tokens</h2>
+      <p class="section-intro">
+        Latent action models compress each frame transition into a single action token. We instead predict one latent token per patch that encodes where it moves. The tokens only form the attention queries, and the inverse model reads DINOv2 features while the forward model rebuilds RGB pixels, so the tokens cannot simply copy appearance.
+      </p>
+    </div>
+    <figure class="mx-fig">
+      <img src="static/img/method_figure_hd.jpg" alt="Latent action model (top) versus latent attention model (middle), and downstream transfer (bottom).">
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="pose">
+  <div class="container is-max-desktop">
+    <div class="section-heading is-centered">
+      <p class="section-eyebrow">Camera Pose</p>
+      <h2 class="title is-3">Robot and human wrist cameras</h2>
+      <p class="section-intro">
+        Predicted camera paths against the ground truth, on robot and human wrist videos held out from training, compared with &pi;<sup>3</sup> and VGGT-&Omega;.
+      </p>
+    </div>
+    <div class="ps" id="pose-switch">
+      <div class="ps-stage"><canvas id="ps-cv" aria-label="Predicted and ground-truth camera path"></canvas></div>
+      <div class="ps-methods" role="radiogroup" aria-label="Method">
+        <button type="button" class="ps-m" data-m="pi3" role="radio"><i class="pw-sw" style="background:#1E64C8"></i>&pi;<sup>3</sup></button>
+        <button type="button" class="ps-m" data-m="vggt_omega" role="radio"><i class="pw-sw" style="background:#9646E6"></i>VGGT-&Omega;</button>
+        <button type="button" class="ps-m on ours" data-m="ours" role="radio" aria-checked="true"><i class="pw-sw" style="background:#F04B14"></i>Ours</button>
+        <button type="button" class="ps-m" data-m="all" role="radio">All</button>
+      </div>
+      <div class="ps-thumbs" id="ps-thumbs"></div>
+      <p class="ps-info" id="ps-info"></p>
+    </div>
+
+    <h3 class="subsection-title">Comparison with geometry foundation models</h3>
+    <div class="pc-ctrl">
+      <div class="tt-seg" role="tablist" aria-label="Pose benchmarks">
+        <button type="button" class="tt-b on" data-t="ood" role="tab" aria-selected="true">Out-of-distribution</button>
+        <button type="button" class="tt-b" data-t="id" role="tab" aria-selected="false">In-distribution</button>
+      </div>
+      <div class="pc-met" role="radiogroup" aria-label="Metric">
+        <button type="button" class="pc-m on" data-m="0">ATE</button><button type="button" class="pc-m" data-m="1">RPE-T</button><button type="button" class="pc-m" data-m="2">RPE-R</button>
+      </div>
+    </div>
+    <div class="pc" id="pose-chart"></div>
+    <p class="table-note pc-note"><span id="pc-unit"></span> All baselines are run from their public checkpoints through the same evaluation pipeline.<span id="pose-note-id" hidden> &Dagger;RE10K for ours is evaluated in sequential rather than random frame order.</span></p>
+  </div>
+</section>
+
+<section class="section results-section" id="results">
+  <div class="container is-max-desktop">
+    <div class="section-heading is-centered">
+      <p class="section-eyebrow">Benchmark Results</p>
+      <h2 class="title is-3">One frozen representation, many geometry tasks</h2>
+      <p class="section-intro">
+        Every backbone is frozen and probed with the same task head, training data, and schedule.
+      </p>
+    </div>
+    <div class="pc-ctrl pc-ctrl-c">
+      <div class="tt-seg" role="tablist" aria-label="Geometry tasks" id="ssl-tabs">
+        <button type="button" class="tt-b on" data-k="0" role="tab" aria-selected="true">Camera pose</button>
+        <button type="button" class="tt-b" data-k="1" role="tab" aria-selected="false">Optical flow</button>
+        <button type="button" class="tt-b" data-k="2" role="tab" aria-selected="false">Video depth</button>
+        <button type="button" class="tt-b" data-k="3" role="tab" aria-selected="false">2D tracking</button>
+        <button type="button" class="tt-b" data-k="4" role="tab" aria-selected="false">3D tracking</button>
+      </div>
+    </div>
+    <div class="pc" id="ssl-chart"></div>
+    <p class="table-note pc-note"><span id="ssl-unit"></span> &dagger; The probe is trained on this dataset; all other panels test transfer to unseen datasets.</p>
+  </div>
+</section>
+
+<section class="section content-section" id="flow">
+  <div class="container is-max-desktop">
+    <div class="section-heading is-centered">
+      <p class="section-eyebrow">Optical Flow</p>
+      <h2 class="title is-3">Competitive with UFM using 444&times; fewer labeled pairs</h2>
+      <p class="section-intro">
+        With the same network, data, and schedule as UFM-OF, starting from our pretrained model lowers the Sintel Final error by 28% (2.16 &rarr; 1.55), close to the full UFM trained on 444&times; more labeled pairs.
+      </p>
+    </div>
+    <div class="results-panel results-plain">
+        <div class="paper-table-wrap" style="max-width:560px;margin:0 auto;">
+          <table class="paper-table">
+            <thead><tr><th class="l">Method</th><th>Labeled pairs</th><th>Sintel Final EPE &darr;</th></tr></thead>
+            <tbody>
+              <tr><td class="l">FlowFormer</td><td>42K</td><td>7.39</td></tr>
+              <tr><td class="l">UniMatch</td><td>42K</td><td>1.73</td></tr>
+              <tr><td class="l">SEA-RAFT</td><td>1,000K</td><td>2.24</td></tr>
+              <tr><td class="l">RoMa</td><td>230,000K</td><td>2.13</td></tr>
+              <tr><td class="l">UFM-Full</td><td>27,500K</td><td class="best">1.44</td></tr>
+              <tr><td class="l">UFM-OF</td><td>62K</td><td>2.16</td></tr>
+              <tr class="ours"><td class="l">Ours</td><td>62K</td><td class="second">1.55</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note" style="text-align:center">Zero-shot optical flow on Sintel Final (EPE on covisible pixels). Baseline numbers are from UFM. UFM-OF and ours share the same network, data, and schedule; ours starts from our pretrained model.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section teaser-section" id="scaling">
+  <div class="container is-max-desktop">
+    <div class="section-heading is-centered">
+      <p class="section-eyebrow">Scaling</p>
+      <h2 class="title is-3">More unlabeled video, lower pose error</h2>
+      <p class="section-intro">
+        Pre-training needs no labels, so we can keep adding video. Each step adds one kind of video to pre-training; the backbone stays frozen and the same pose head is trained on top.
+      </p>
+    </div>
+    <div class="la-card scale-card" id="scale-card">
+      <div class="scale-grid">
+        <div class="scale-steps" role="tablist" aria-label="Pre-training data">
+          <button type="button" class="scale-step" data-step="0" role="tab"><i class="scale-sw" style="background:#c3c1d6"></i><span class="scale-step-t">Base</span><span class="scale-step-s">475M backbone, base pre-training data</span></button>
+          <button type="button" class="scale-step" data-step="1" role="tab"><i class="scale-sw" style="background:#a3bddb"></i><span class="scale-step-t">+ Navigation video</span><span class="scale-step-s">walking tours, home tours</span></button>
+          <button type="button" class="scale-step" data-step="2" role="tab"><i class="scale-sw" style="background:#6f9cca"></i><span class="scale-step-t">+ Head-mounted video</span><span class="scale-step-s">egocentric head cameras</span></button>
+          <button type="button" class="scale-step" data-step="3" role="tab"><i class="scale-sw" style="background:#005097"></i><span class="scale-step-t">+ Wrist-mounted video</span><span class="scale-step-s">robot and human wrist cameras</span></button>
+          <button type="button" class="la-btn scale-replay" id="scale-replay"><i class="fas fa-redo" aria-hidden="true"></i> Replay</button>
+        </div>
+        <div class="scale-chart-wrap">
+          <p class="scale-axis-t">Camera pose error on out-of-distribution sets, ATE (cm) &darr;</p>
+          <svg class="scale-chart" id="scale-chart" viewBox="0 0 640 380" role="img" aria-label="Pose error per benchmark as pre-training data is added"></svg>
+        </div>
+      </div>
+    </div>
+    <p class="table-note">From the paper's scaling table (475M backbone, frozen, 16-frame clips). None of these benchmarks is used in pre-training or pose training.</p>
+  </div>
+</section>
+<script>
+(function () {
+  var G = [ { name: 'Head camera', sub: 'EgoDemo', v: [2.02, 1.58, 0.99, 0.80] },
+            { name: 'Robot wrist', sub: 'DROID', v: [1.99, 1.84, 1.53, 1.13] },
+            { name: 'Human wrist', sub: 'EgoDemo', v: [3.34, 3.14, 2.92, 2.22] } ];
+  var COL = ['#c3c1d6', '#a3bddb', '#6f9cca', '#005097'], NAMES = ['Base', '+ Navigation', '+ Head-mounted', '+ Wrist-mounted'];
+  var ns = 'http://www.w3.org/2000/svg', W = 640, H = 380, X0 = 14, Y0 = 318, TOP = 96, VMAX = 3.5, GW = 204, BW = 34, GAP = 8;
+  function el(t, a, p) { var e = document.createElementNS(ns, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  function y(v) { return Y0 - (Y0 - TOP) * v / VMAX; }
+  function barPath(x, v) { var t = y(v), r = 4; return 'M' + x + ' ' + Y0 + ' V' + (t + r) + ' Q' + x + ' ' + t + ' ' + (x + r) + ' ' + t + ' H' + (x + BW - r) + ' Q' + (x + BW) + ' ' + t + ' ' + (x + BW) + ' ' + (t + r) + ' V' + Y0 + ' Z'; }
+  document.addEventListener('DOMContentLoaded', function () {
+    var svg = document.getElementById('scale-chart'); if (!svg) return;
+    var bars = [], vals = [], drops = [];
+    G.forEach(function (g, gi) {
+      var gx = X0 + gi * (GW + 2), bx0 = gx + (GW - (4 * BW + 3 * GAP)) / 2;
+      el('rect', { x: gx + 6, y: Y0, width: GW - 12, height: 2, fill: '#1a1730' }, svg);
+      var d = el('text', { x: gx + GW / 2, y: 58, class: 'scale-drop' }, svg); d.textContent = ''; drops.push(d);
+      var t1 = el('text', { x: gx + GW / 2, y: Y0 + 26, class: 'scale-gname' }, svg); t1.textContent = g.name;
+      var t2 = el('text', { x: gx + GW / 2, y: Y0 + 46, class: 'scale-gsub' }, svg); t2.textContent = g.sub;
+      bars.push([]); vals.push([]);
+      g.v.forEach(function (v, s) {
+        var x = bx0 + s * (BW + GAP), b = el('path', { d: barPath(x, v), fill: COL[s], class: 'scale-bar' }, svg);
+        b.dataset.x = x;
+        el('title', {}, b).textContent = g.name + ' · ' + NAMES[s] + ': ' + v.toFixed(2) + ' cm';
+        var tv = el('text', { x: x + BW / 2, y: y(v) - 8, class: 'scale-val' + (s === 3 ? ' last' : '') }, svg); tv.textContent = v.toFixed(2);
+        bars[gi].push(b); vals[gi].push(tv);
+      });
+    });
+    var steps = document.querySelectorAll('#scale-card .scale-step'), cur = -1, timer = 0;
+    var anim = 0;
+    function place(gi, s, v) { var x = +bars[gi][s].dataset.x; bars[gi][s].setAttribute('d', barPath(x, v)); vals[gi][s].setAttribute('y', y(v) - 8); }
+    function show(n) {
+      cancelAnimationFrame(anim);
+      var grow = n > cur && n > 0 ? n : -1, t0 = performance.now();
+      G.forEach(function (g, gi) {
+        g.v.forEach(function (v, s) {
+          var on = s < n || (s === n && grow < 0);
+          place(gi, s, v); bars[gi][s].style.opacity = (on || s === grow) ? 1 : 0; vals[gi][s].style.opacity = on ? 1 : 0;
+        });
+        var pct = Math.round(100 * (g.v[n] - g.v[0]) / g.v[0]);
+        drops[gi].textContent = n > 0 ? String.fromCharCode(8722) + Math.abs(pct) + '%' : '';
+        drops[gi].setAttribute('class', 'scale-drop' + (n === 3 ? ' final' : ''));
+      });
+      if (grow > 0) { // the new bar starts at the previous bar's height and settles to its own value
+        (function tick(now) {
+          var u = Math.max(0, Math.min(1, (now - t0) / 1000)), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+          G.forEach(function (g, gi) { place(gi, grow, g.v[grow - 1] + e * (g.v[grow] - g.v[grow - 1])); if (u >= 1) vals[gi][grow].style.opacity = 1; });
+          if (u < 1) anim = requestAnimationFrame(tick);
+        })(t0);
+      }
+      steps.forEach(function (b, k) { b.classList.toggle('on', k <= n); b.classList.toggle('active', k === n); b.setAttribute('aria-selected', k === n); });
+      cur = n;
+    }
+    function stop() { clearInterval(timer); timer = 0; }
+    function play() { stop(); show(0); var k = 0; timer = setInterval(function () { k++; show(k); if (k >= 3) stop(); }, 1500); }
+    steps.forEach(function (b, k) { b.onclick = function () { stop(); show(k); }; });
+    document.getElementById('scale-replay').onclick = play;
+    show(3);
+    if ('IntersectionObserver' in window && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.45 });
+      io.observe(document.getElementById('scale-card'));
+    }
+  });
+})();
+</script>
+
+<section class="section results-section" id="driving">
+  <div class="container is-max-desktop">
+    <div class="section-heading is-centered">
+      <p class="section-eyebrow">Downstream: End-to-End Driving</p>
+      <h2 class="title is-3">From geometry and motion to driving decisions</h2>
+      <p class="section-intro">
+        Because the model perceives geometry and motion well, it can also serve as the backbone of a driving policy. We attach a planner head that predicts the ego vehicle&rsquo;s future trajectory and compare without reinforcement learning or multi-trajectory scoring. With only 540M parameters, it achieves the highest rater feedback score on WOD-E2E and the best score on every NAVSIM metric, ahead of 2B&ndash;8B vision-language planners and of planners built on geometry foundation models such as VGGDrive and LFG.
+      </p>
+    </div>
+    <div class="results-panel results-plain">
+        <div class="columns">
+          <div class="column">
+            <div class="paper-table-wrap">
+              <table class="paper-table">
+                <thead><tr class="group"><th class="l" colspan="2">WOD-E2E (test)</th><th>ADE@3s &darr;</th><th>ADE@5s &darr;</th><th>RFS &uarr;</th></tr></thead>
+                <tbody>
+                  <tr><td class="l">Swin-Trajectory</td><td class="p">36M</td><td>1.21</td><td>2.81</td><td>7.54</td></tr>
+                  <tr><td class="l">DiffusionLTF</td><td class="p">60M</td><td>1.36</td><td>2.89</td><td>7.72</td></tr>
+                  <tr><td class="l">UniPlan</td><td class="p">60M</td><td>1.31</td><td>2.99</td><td class="second">7.78</td></tr>
+                  <tr><td class="l">LightEMMA</td><td class="p">8B*</td><td>1.71</td><td>3.74</td><td>6.52</td></tr>
+                  <tr><td class="l">NaiveEMMA</td><td class="p">3B</td><td>1.32</td><td>3.02</td><td>7.53</td></tr>
+                  <tr><td class="l">dVLM-AD</td><td class="p">8B*</td><td>1.29</td><td>3.02</td><td>7.63</td></tr>
+                  <tr><td class="l">HMVLM</td><td class="p">3B</td><td>1.33</td><td>3.07</td><td>7.74</td></tr>
+                  <tr><td class="l">MindVLA-U1</td><td class="p">2B*</td><td class="best">1.16</td><td class="second">2.67</td><td>7.77</td></tr>
+                  <tr><td class="l">Qwen-Drive-1.0</td><td class="p">5B</td><td class="second">1.19</td><td class="best">2.65</td><td class="second">7.78</td></tr>
+                  <tr class="ours"><td class="l">Ours</td><td class="p">540M</td><td>1.23</td><td>2.77</td><td class="best">7.84</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="column">
+            <div class="paper-table-wrap">
+              <table class="paper-table">
+                <thead><tr class="group"><th class="l" colspan="2">NAVSIM v1.1 (navtest)</th><th>NC</th><th>DAC</th><th>EP</th><th>TTC</th><th>PDMS &uarr;</th></tr></thead>
+                <tbody>
+                  <tr><td class="l">TransFuser</td><td class="p">56M</td><td>97.7</td><td>92.8</td><td>79.2</td><td>92.8</td><td>84.0</td></tr>
+                  <tr><td class="l">DiffusionDrive</td><td class="p">60M</td><td>98.2</td><td>96.2</td><td>82.2</td><td>94.7</td><td>88.1</td></tr>
+                  <tr><td class="l">Epona</td><td class="p">2.5B</td><td>97.9</td><td>95.1</td><td>80.4</td><td>93.8</td><td>86.2</td></tr>
+                  <tr><td class="l">ReCogDrive</td><td class="p">8B</td><td>98.3</td><td>95.1</td><td>81.1</td><td>94.3</td><td>86.8</td></tr>
+                  <tr><td class="l">AutoVLA</td><td class="p">3B*</td><td>96.9</td><td>92.4</td><td>75.8</td><td>88.1</td><td>80.5</td></tr>
+                  <tr><td class="l">Qwen-Drive-1.0</td><td class="p">5B</td><td>98.4</td><td class="second">96.6</td><td>82.4</td><td>94.7</td><td>88.2</td></tr>
+                  <tr><td class="l">VGGDrive</td><td class="p">7B*</td><td class="second">98.6</td><td>96.3</td><td class="second">82.9</td><td class="second">95.6</td><td class="second">88.8</td></tr>
+                  <tr><td class="l">LFG</td><td class="p">1.5B</td><td>98.2</td><td>93.7</td><td>79.1</td><td>94.4</td><td>85.2</td></tr>
+                  <tr class="ours"><td class="l">Ours</td><td class="p">540M</td><td class="best">99.1</td><td class="best">97.2</td><td class="best">83.7</td><td class="best">96.3</td><td class="best">90.0</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p class="table-note" style="text-align:center">Params are total parameters; * base VLM size only.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section citation-section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <div class="section-heading is-centered">
+      <p class="section-eyebrow">Citation</p>
+      <h2 class="title is-3">BibTeX</h2>
+    </div>
+    <!-- TODO: restore the BibTeX block below once the arXiv version is up (add eprint/arXiv id).
+    <div class="bibtex-shell">
+      <button class="copy-bibtex-btn" type="button" onclick="copyBibtex(this)">
+        <i class="fas fa-copy" aria-hidden="true"></i>
+        <span>Copy</span>
+      </button>
+      <pre class="bibtex-container"><code id="bibtex-code">@article{Wang2026LatentAttention,
+  author  = {Wang, Zhengqing and Li, Samuel and Kachana, Pujith and Huang, Jiahui and Zhang, Fuyang and Yang, Jiezhi and Rebain, Daniel and Chidananda, Prajwal and Nair, Saurabh and Brown, Matthew and Furukawa, Yasutaka},
+  title   = {Latent Attention Models: Self-Supervised Representation Learning for Geometry Foundation Models},
+  journal = {arXiv preprint},
+  year    = {2026},
+}</code></pre>
+    </div>
+    -->
+    <div class="bibtex-shell bibtex-todo">
+      <pre class="bibtex-container"><code>% BibTeX coming soon, once the paper is on arXiv.</code></pre>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered footer-copy">
+      <p>
+        This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+        Commons Attribution-ShareAlike 4.0 International License</a>.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Frozen-backbone benchmark chart (paper SSL table): one tab per task, one panel per dataset, bars sorted best-first.
+document.addEventListener('DOMContentLoaded', function () {
+  var root = document.getElementById('ssl-chart'); if (!root) return;
+  var M = ['DINOv2-L', 'V-JEPA 2-L', 'V-JEPA 2-g', 'V-JEPA 2.1-L', 'V-JEPA 2.1-g', 'VideoMAE-L', 'VideoMAE V2-g', 'Ours'];
+  var T = [
+    { metric: 'AUC@30', up: true, unit: 'Camera pose AUC@30, higher is better.', d: [
+      ['TartanAir v2 \u2020', [5.5, 40.4, 42.5, 76.9, 81.4, 75.0, 81.8, 83.5]],
+      ['MVS-Synth', [5.4, 14.2, 15.4, 31.1, 38.8, 32.4, 40.4, 47.1]],
+      ['DL3DV', [4.8, 42.4, 45.0, 70.4, 75.5, 71.9, 79.1, 80.7]]] },
+    { metric: 'EPE', up: false, unit: 'Optical flow end-point error in pixels, lower is better.', d: [
+      ['PointOdyssey \u2020', [7.44, 7.49, 7.42, 5.40, 5.28, 6.04, 5.69, 4.29]],
+      ['TartanAir v2', [39.2, 27.6, 27.6, 11.8, 11.3, 10.1, 9.51, 6.61]],
+      ['Dynamic Replica', [3.07, 2.34, 2.32, 1.95, 1.95, 2.44, 2.24, 1.67]]] },
+    { metric: 'AbsRel', up: false, unit: 'Video depth AbsRel, lower is better.', d: [
+      ['ScanNet \u2020', [0.044, 0.065, 0.061, 0.039, 0.039, 0.052, 0.043, 0.040]],
+      ['Bonn', [0.062, 0.092, 0.074, 0.074, 0.070, 0.099, 0.120, 0.055]],
+      ['TUM', [0.138, 0.190, 0.181, 0.128, 0.120, 0.165, 0.159, 0.127]]] },
+    { metric: '\u03b4avg', up: true, unit: '2D point tracking \u03b4avg, higher is better.', d: [
+      ['DAVIS', [27.0, 44.5, 38.3, 54.7, 61.0, 59.3, 65.2, 68.0]],
+      ['Kinetics', [39.1, 65.8, 61.9, 71.1, 74.3, 74.6, 77.7, 78.8]]] },
+    { metric: 'APD', up: true, unit: '3D point tracking APD, higher is better.', d: [
+      ['ADT', [0.091, 0.111, 0.091, 0.204, 0.158, 0.107, 0.096, 0.243]],
+      ['Panoptic Studio', [0.031, 0.048, 0.032, 0.069, 0.076, 0.064, 0.068, 0.050]],
+      ['DriveTrack', [0.108, 0.076, 0.073, 0.095, 0.091, 0.082, 0.105, 0.112]]] }];
+  var ROW = 32;
+  function fmt(x) { return x >= 10 ? x.toFixed(1) : x < 1 ? x.toFixed(3).replace(/^0/, '') : x.toFixed(2); }
+  function show(k) {
+    var t = T[k]; root.innerHTML = ''; root.style.gridTemplateColumns = 'repeat(' + t.d.length + ', minmax(0, 1fr))';
+    var made = [];
+    t.d.forEach(function (ds) {
+      var v = ds[1], el = document.createElement('div'); el.className = 'pc-p';
+      el.innerHTML = '<div class="pc-h"><b>' + ds[0] + '</b><span class="pc-sub">' + t.metric + (t.up ? ' \u2191' : ' \u2193') + '</span></div><div class="pc-rows" style="height:' + (M.length * ROW) + 'px"></div>';
+      var rows = el.querySelector('.pc-rows'), mx = Math.max.apply(null, v) * 1.08;
+      var ord = v.map(function (x, i) { return i; }).sort(function (a, b) { return t.up ? v[b] - v[a] : v[a] - v[b]; });
+      M.forEach(function (m, i) {
+        var r = document.createElement('div'), rank = ord.indexOf(i);
+        r.className = 'pc-r' + (i === M.length - 1 ? ' ours' : '') + (v[i] === v[ord[0]] ? ' best' : ''); r.style.height = ROW + 'px';
+        r.style.transform = 'translateY(' + (M.length * ROW) + 'px)'; r.style.opacity = 0; r.title = m + ': ' + fmt(v[i]);
+        r.innerHTML = '<span class="pc-n">' + m + '</span><span class="pc-t"><span class="pc-b" style="width:0"></span><span class="pc-v">' + fmt(v[i]) + '</span></span>';
+        rows.appendChild(r); made.push([r, rank, v[i] / mx]);
+      });
+      root.appendChild(el);
+    });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { made.forEach(function (x) {
+      x[0].style.transform = 'translateY(' + (x[1] * ROW) + 'px)'; x[0].style.opacity = 1; x[0].querySelector('.pc-b').style.width = 'calc((100% - 84px) * ' + x[2].toFixed(4) + ')'; }); }); });
+    document.getElementById('ssl-unit').textContent = t.unit;
+  }
+  document.querySelectorAll('#ssl-tabs .tt-b').forEach(function (x, _, all) { x.onclick = function () {
+    all.forEach(function (y) { y.classList.toggle('on', y === x); y.setAttribute('aria-selected', y === x); }); show(+x.dataset.k);
+  }; });
+  show(0);
+});
+</script>
+<script>
+// Pose comparison chart: one panel per benchmark, bars sorted best-first, ours highlighted. Numbers = paper Table 3 / t3_pose.tex.
+document.addEventListener('DOMContentLoaded', function () {
+  var root = document.getElementById('pose-chart'); if (!root) return;
+  var M = ['VGGT', 'DA3-Giant', '\u03c0\u00b3', 'Any4D', 'SpatialTrackerV2', 'VGGT-\u03a9', 'Ours'];
+  var D = {
+    ood: [
+      { name: 'DROID', v: [[1.62, 1.37, 1.30, 3.20, 1.11, 1.08, 0.95], [1.70, 1.32, 1.25, 2.81, 1.11, 1.01, 0.80], [1.62, 1.28, 1.31, 3.79, 1.36, 1.17, 1.16]] },
+      { name: 'EgoDemo', v: [[2.45, 2.41, 2.00, 4.57, 2.28, 1.93, 1.61], [2.36, 2.29, 1.83, 4.13, 2.22, 1.85, 1.35], [3.33, 3.33, 3.16, 6.38, 3.47, 3.14, 3.28]] },
+      { name: 'RH20T', v: [[1.55, 1.09, 1.19, 1.75, 1.25, 1.17, 0.86], [1.42, 1.07, 1.21, 1.68, 1.14, 1.11, 0.87], [1.67, 1.46, 1.67, 3.23, 1.60, 1.48, 1.39]] }],
+    id: [
+      { name: 'Sintel', v: [[0.169, 0.152, 0.075, 0.210, 0.118, 0.028, 0.086], [0.060, 0.054, 0.040, 0.119, 0.041, 0.016, 0.020], [0.684, 0.376, 0.291, 3.410, 0.451, 0.133, 0.306]] },
+      { name: 'ScanNet', v: [[0.034, 0.033, 0.030, 0.073, 0.038, 0.034, 0.035], [0.015, 0.013, 0.013, 0.036, 0.015, 0.014, 0.011], [0.388, 0.370, 0.346, 1.096, 0.402, 0.377, 0.343]] },
+      { name: 'RE10K', up: true, metric: 'AUC@30', v: [[77.4, 88.4, 87.2, 72.3, 87.8, 88.8, 89.7]] }]
+  };
+  var UNIT = { ood: ['ATE in cm, lower is better.', 'RPE-T in cm, lower is better.', 'RPE-R in degrees, lower is better.'],
+               id: ['ATE, lower is better; RE10K: AUC@30, higher is better.', 'RPE-T, lower is better; RE10K: AUC@30, higher is better.', 'RPE-R in degrees, lower is better; RE10K: AUC@30, higher is better.'] };
+  var set = 'ood', met = 0, ROW = 34, panels = {};
+  function fmt(x) { return x >= 10 ? x.toFixed(1) : x < 0.1 ? x.toFixed(3) : x < 1 ? x.toFixed(3) : x.toFixed(2); }
+  function build() {
+    root.innerHTML = ''; panels = {};
+    D[set].forEach(function (p) {
+      var el = document.createElement('div'); el.className = 'pc-p';
+      el.innerHTML = '<div class="pc-h"><b>' + p.name + '</b><span class="pc-sub"></span></div><div class="pc-rows" style="height:' + (M.length * ROW) + 'px"></div>';
+      var rows = el.querySelector('.pc-rows'), rs = M.map(function (m, i) {
+        var r = document.createElement('div'); r.className = 'pc-r' + (i === M.length - 1 ? ' ours' : '');
+        r.innerHTML = '<span class="pc-n">' + m + '</span><span class="pc-t"><span class="pc-b"></span><span class="pc-v"></span></span>';
+        rows.appendChild(r); return r;
+      });
+      root.appendChild(el); panels[p.name] = { el: el, rows: rs, p: p };
+    });
+    render();
+  }
+  function render() {
+    D[set].forEach(function (p) {
+      var P = panels[p.name], v = p.v[Math.min(met, p.v.length - 1)], mx = Math.max.apply(null, v) * 1.08;
+      var ord = v.map(function (x, i) { return i; }).sort(function (a, b) { return p.up ? v[b] - v[a] : v[a] - v[b]; });
+      P.el.querySelector('.pc-sub').textContent = (p.metric || ['ATE', 'RPE-T', 'RPE-R'][met]) + (p.up ? ' \u2191' : ' \u2193');
+      P.rows.forEach(function (r, i) {
+        var rank = ord.indexOf(i); r.style.transform = 'translateY(' + (rank * ROW) + 'px)';
+        r.classList.toggle('best', rank === 0);
+        r.querySelector('.pc-b').style.width = 'calc((100% - 84px) * ' + (v[i] / mx).toFixed(4) + ')';
+        r.querySelector('.pc-v').textContent = fmt(v[i]) + (p.name === 'RE10K' && i === M.length - 1 ? '\u2021' : '');
+        r.title = M[i] + ': ' + fmt(v[i]);
+      });
+    });
+    document.getElementById('pc-unit').textContent = UNIT[set][met];
+  }
+  document.querySelectorAll('#pose .tt-b').forEach(function (x, _, all) { x.onclick = function () {
+    set = x.dataset.t; all.forEach(function (y) { y.classList.toggle('on', y === x); y.setAttribute('aria-selected', y === x); });
+    document.getElementById('pose-note-id').hidden = set !== 'id'; build();
+  }; });
+  document.querySelectorAll('#pose .pc-m').forEach(function (x, _, all) { x.onclick = function () {
+    met = +x.dataset.m; all.forEach(function (y) { y.classList.toggle('on', y === x); }); render();
+  }; });
+  build();
+});
+</script>
+<script>
+// Camera pose clips: rendered from the same per-window predictions as the paper's pose figure.
+var POSE_CLIPS = [{"cat":"droid","file":"droid_towel","label":"DROID: put a towel in a bowl","rank":1,"ate":{"pi3":8.53,"vggt_omega":2.21,"ours":0.99}},{"cat":"droid","file":"droid_can","label":"DROID: pick up a can","rank":2,"ate":{"pi3":5.42,"vggt_omega":1.65,"ours":0.75}},{"cat":"droid","file":"droid_fold","label":"DROID: fold a towel","rank":3,"ate":{"pi3":3.96,"vggt_omega":3.57,"ours":1.66}},{"cat":"droid","file":"droid_marker","label":"DROID: put a marker in a bowl","rank":4,"ate":{"pi3":2.98,"vggt_omega":1.59,"ours":0.78}},{"cat":"droid","file":"droid_button","label":"DROID: press a power-strip switch","rank":5,"ate":{"pi3":1.53,"vggt_omega":1.54,"ours":0.8}},{"cat":"droid","file":"droid_stir","label":"DROID: stir with a spoon","rank":6,"ate":{"pi3":0.8,"vggt_omega":0.71,"ours":0.43}},{"cat":"droid","file":"droid_pour","label":"DROID: pour into a bowl","rank":7,"ate":{"pi3":4.04,"vggt_omega":1.6,"ours":1.21}},{"cat":"droid","file":"droid_lid","label":"DROID: take a lid off a pot","rank":8,"ate":{"pi3":1.36,"vggt_omega":0.57,"ours":0.45}},{"cat":"ego","file":"ego_mirror","label":"EgoDemo: arrange toiletries at a mirror","rank":0,"ate":{"pi3":[4.04,3.98],"vggt_omega":[6.83,3.2],"ours":[2.96,2.69]}},{"cat":"ego","file":"ego_markers","label":"EgoDemo: cap whiteboard markers","rank":1,"ate":{"pi3":[6.63,7.29],"vggt_omega":[4.7,7.05],"ours":[1.95,2.53]}},{"cat":"ego","file":"ego_reinforce","label":"EgoDemo: tape a damaged box","rank":2,"ate":{"pi3":[1.21,1.73],"vggt_omega":[1.46,1.2],"ours":[1.05,0.72]}},{"cat":"ego","file":"ego_labels","label":"EgoDemo: adjust shelf labels","rank":3,"ate":{"pi3":[1.0,1.29],"vggt_omega":[0.94,1.64],"ours":[0.5,0.56]}},{"cat":"ego","file":"ego_package","label":"EgoDemo: handle damaged packaging","rank":4,"ate":{"pi3":[0.74,0.94],"vggt_omega":[0.56,0.85],"ours":[0.27,0.37]}},{"cat":"ego","file":"ego_cutlery","label":"EgoDemo: refill disposable cutlery","rank":5,"ate":{"pi3":[2.11,5.54],"vggt_omega":[2.4,4.13],"ours":[1.52,2.42]}},{"cat":"ego","file":"ego_paper","label":"EgoDemo: hand out paper","rank":6,"ate":{"pi3":[2.68,5.71],"vggt_omega":[2.37,5.0],"ours":[2.06,2.15]}},{"cat":"ego","file":"ego_rack","label":"EgoDemo: straighten items on a rack","rank":7,"ate":{"pi3":[1.56,1.52],"vggt_omega":[5.13,1.83],"ours":[1.3,1.06]}},{"cat":"ego","file":"ego_flour","label":"EgoDemo: pour flour","rank":8,"ate":{"pi3":[4.19,11.34],"vggt_omega":[4.1,9.58],"ours":[3.54,4.89]}},{"cat":"ego","file":"ego_cables","label":"EgoDemo: organize charging cables","rank":10,"ate":{"pi3":[1.28,2.11],"vggt_omega":[1.55,3.5],"ours":[1.18,2.01]}},{"cat":"ego","file":"ego_tea","label":"EgoDemo: arrange tea and coffee","rank":11,"ate":{"pi3":[1.46,1.53],"vggt_omega":[0.96,2.18],"ours":[0.8,1.51]}},{"cat":"ego","file":"ego_tapeend","label":"EgoDemo: finish a tape end","rank":12,"ate":{"pi3":[5.4,4.61],"vggt_omega":[7.42,8.94],"ours":[1.92,3.55]}},{"cat":"ego","file":"ego_books","label":"EgoDemo: upright and stack books","rank":13,"ate":{"pi3":[0.99,1.92],"vggt_omega":[0.86,2.42],"ours":[0.86,1.04]}},{"cat":"rh","file":"rh_0008","label":"RH20T: place a block at a marked spot","rank":1,"ate":{"pi3":4.89,"vggt_omega":5.68,"ours":1.49}},{"cat":"rh","file":"rh_0028","label":"RH20T: close a drawer","rank":2,"ate":{"pi3":3.63,"vggt_omega":3.62,"ours":1.58}},{"cat":"rh","file":"rh_0021","label":"RH20T: press a lamp button","rank":3,"ate":{"pi3":1.46,"vggt_omega":1.73,"ours":0.95}},{"cat":"rh","file":"rh_0094","label":"RH20T: open a box","rank":4,"ate":{"pi3":1.82,"vggt_omega":2.03,"ours":0.73}},{"cat":"rh","file":"rh_0118","label":"RH20T: turn on a tap","rank":5,"ate":{"pi3":1.59,"vggt_omega":1.8,"ours":1.18}},{"cat":"rh","file":"rh_0035","label":"RH20T: pick up a small block","rank":6,"ate":{"pi3":1.73,"vggt_omega":1.07,"ours":0.87}},{"cat":"rh","file":"rh_0103","label":"RH20T: drag a plate into a goal","rank":7,"ate":{"pi3":3.19,"vggt_omega":2.32,"ours":1.81}},{"cat":"rh","file":"rh_0120","label":"RH20T: screw in a light bulb","rank":8,"ate":{"pi3":1.92,"vggt_omega":1.58,"ours":1.24}},{"cat":"ego","file":"ego_extra1","label":"EgoDemo: clean up desk trash","rank":14,"ate":{"pi3":[8.65,5.9],"vggt_omega":[7.74,9.04],"ours":[3.33,2.76]}},{"cat":"ego","file":"ego_extra2","label":"EgoDemo: wipe a locker handle","rank":15,"ate":{"pi3":[2.57,6.08],"vggt_omega":[4.01,8.86],"ours":[1.89,3.98]}}];
+var POSE_TABS = [['droid', 'DROID', 'fa-robot'], ['ego', 'EgoDemo', 'fa-hand-paper'], ['rh', 'RH20T', 'fa-cogs']];
+var TRACK_CLIPS = ['robot_droid_bowl', 'wild_desert_car_crowd', 'wild_pickup_truck'];
+
+function initTrack3d() {
+  var v = document.getElementById('tk3-v'), row = document.getElementById('tk3-thumbs'); if (!v) return;
+  var base = 'static/video/track3d_v4/', btns = [];
+  function pick(i) {
+    btns.forEach(function (b, k) { b.classList.toggle('on', k === i); });
+    v.poster = base + TRACK_CLIPS[i] + '.jpg'; v.src = base + TRACK_CLIPS[i] + '.mp4'; v.play().catch(function () {});
+  }
+  TRACK_CLIPS.forEach(function (f, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'tk3-t'; b.setAttribute('aria-label', 'Clip ' + (i + 1));
+    b.style.backgroundImage = 'url(' + base + f + '.jpg)'; b.onclick = function () { pick(i); }; row.appendChild(b); btns.push(b);
+  });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) v.play().catch(function () {}); else v.pause(); }, { threshold: 0.05 }).observe(v);
+  pick(0);
+}
+
+function makeGallery(opts) {
+  var state = { cat: opts.tabs[0][0], idx: 0 };
+  var tabs = document.getElementById(opts.tabsId);
+  var slidesEl = document.getElementById(opts.slidesId);
+  var counter = document.getElementById(opts.counterId);
+  var byCat = {};
+  opts.clips.forEach(function (c) {
+    var div = document.createElement('div');
+    div.className = 'yt-slide';
+    var v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'none'; v.loop = !!opts.loop;
+    v.setAttribute('playsinline', ''); v.poster = opts.poster(c);
+    var src = document.createElement('source'); src.src = opts.src(c); src.type = 'video/mp4';
+    v.appendChild(src); div.appendChild(v);
+    if (!opts.loop) v.addEventListener('ended', function () { nav(1); });
+    slidesEl.appendChild(div);
+    (byCat[c.cat] = byCat[c.cat] || []).push({ el: div, clip: c });
+  });
+  opts.tabs.forEach(function (t) {
+    if (!byCat[t[0]]) return;
+    var li = document.createElement('li'); li.className = 'nav-item';
+    var a = document.createElement('a'); a.className = 'nav-link'; a.href = 'javascript:void(0)';
+    a.innerHTML = '<i class="fas ' + t[2] + '"></i> ' + t[1];
+    a.onclick = function () { state.cat = t[0]; state.idx = 0; show(); };
+    a.dataset.cat = t[0]; li.appendChild(a); tabs.appendChild(li);
+  });
+  function show() {
+    tabs.querySelectorAll('.nav-link').forEach(function (a) { a.className = a.dataset.cat === state.cat ? 'nav-link active' : 'nav-link'; });
+    opts.clips.length && Object.keys(byCat).forEach(function (k) {
+      byCat[k].forEach(function (s) { s.el.classList.remove('active'); var v = s.el.querySelector('video'); v.pause(); v.currentTime = 0; });
+    });
+    var list = byCat[state.cat], cur = list[state.idx];
+    cur.el.classList.add('active');
+    var p = cur.el.querySelector('video').play(); if (p && p.catch) p.catch(function () {});
+    counter.textContent = (state.idx + 1) + ' / ' + list.length;
+    if (opts.onShow) opts.onShow(cur.clip);
+  }
+  function nav(d) { var n = byCat[state.cat].length; state.idx = (state.idx + d + n) % n; show(); }
+  show();
+  return nav;
+}
+
+function initPoseViewer() {
+  var COL = { gt: '#FFFFFF', pi3: '#1E64C8', vggt_omega: '#9646E6', ours: '#F04B14' };
+  var cv = document.getElementById('ps-cv'); if (!cv) return;
+  function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+  function vid() { var v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); return v; }
+  function fit(c) { var r = c.getBoundingClientRect(), dp = Math.min(2, window.devicePixelRatio || 1), w = Math.round(r.width * dp), hh = Math.round(r.height * dp); if (w && (c.width !== w || c.height !== hh)) { c.width = w; c.height = hh; } }
+  function poly(ctx, pts, W, H) { ctx.beginPath(); pts.forEach(function (q, i) { if (i) ctx.lineTo(q[0] * W, q[1] * H); else ctx.moveTo(q[0] * W, q[1] * H); }); }
+  function geo(ctx, g, col, lw, dashed, fill, pathOnly, camOnly) {
+    var W = ctx.canvas.width, H = ctx.canvas.height; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (!camOnly && g[0].length > 1) {
+      ctx.setLineDash([]); ctx.strokeStyle = 'rgba(20,20,20,.9)'; ctx.lineWidth = lw + 4; poly(ctx, g[0], W, H); ctx.stroke();
+      ctx.setLineDash(dashed ? [lw * 2.2, lw * 2.2] : []); ctx.strokeStyle = col; ctx.lineWidth = lw; poly(ctx, g[0], W, H); ctx.stroke();
+    }
+    if (!pathOnly && g[1]) {
+      var f = g[1], fw = Math.max(1.5, lw * (fill ? .8 : .7));
+      if (fill) { ctx.setLineDash([]); ctx.fillStyle = rgba(col, .47); poly(ctx, f.slice(1), W, H); ctx.closePath(); ctx.fill(); }
+      [[fw + 4, 'rgba(20,20,20,.9)'], [fw, col]].forEach(function (s) {
+        ctx.setLineDash(dashed && s[1] === col ? [fw * 2, fw * 2] : []); ctx.lineWidth = s[0]; ctx.strokeStyle = s[1];
+        for (var q = 1; q < 5; q++) { ctx.beginPath(); ctx.moveTo(f[0][0] * W, f[0][1] * H); ctx.lineTo(f[q][0] * W, f[q][1] * H); ctx.stroke(); }
+        poly(ctx, f.slice(1), W, H); ctx.closePath(); ctx.stroke();
+      });
+    }
+    ctx.setLineDash([]);
+  }
+  // default: each dataset's top 4; ?all shows every candidate with its label and ATE (for picking)
+  var ALL = /[?&]all\b/.test(location.search), SHOW = { droid: [1, 2, 3, 4, 5], ego: [0, 1, 3, 11, 12], rh: [] };
+  var ORDER = ['droid', 'ego', 'rh'].reduce(function (acc, cat) {
+    return acc.concat(POSE_CLIPS.filter(function (c) { return c.cat === cat && (ALL || SHOW[cat].indexOf(c.rank) >= 0); })
+      .sort(function (x, y) { return ALL ? x.rank - y.rank : SHOW[cat].indexOf(x.rank) - SHOW[cat].indexOf(y.rank); }).map(function (c) { return c.file; }));
+  }, []);
+  if (ALL) document.getElementById('pose-switch').classList.add('ps-all');
+  var clips = ORDER.map(function (f) { return POSE_CLIPS.filter(function (c) { return c.file === f; })[0]; }).filter(Boolean);
+  var NAMES = { droid: 'Robot wrist', ego: 'Human wrist', rh: 'RH20T' };
+  var bg = vid(), wr = vid(), wr2 = vid(), g = null, cache = {}, method = 'ours', cur = -1, ctx = cv.getContext('2d'), lastF = -1, lastKey = '';
+  var thumbs = document.getElementById('ps-thumbs'), tEls = [];
+  ['droid', 'ego', 'rh'].forEach(function (cat) {
+    if (!clips.some(function (c) { return c.cat === cat; })) return;
+    var grp = document.createElement('div'); grp.className = 'ps-grp';
+    var lab = document.createElement('span'); lab.className = 'ps-gl'; lab.textContent = NAMES[cat]; grp.appendChild(lab);
+    var row = document.createElement('div'); row.className = 'ps-row'; grp.appendChild(row);
+    clips.forEach(function (c, i) {
+      if (c.cat !== cat) return;
+      var t = document.createElement('button'); t.type = 'button'; t.className = 'ps-t'; t.setAttribute('aria-label', c.label); t.title = c.label.replace(/^[^:]*: /, '');
+      t.style.backgroundImage = 'url(static/video/pose_v5/' + c.file + '_bg.jpg)';
+      if (ALL) t.textContent = c.rank; t.onclick = function () { pick(i); }; row.appendChild(t); tEls[i] = t;
+    });
+    thumbs.appendChild(grp);
+  });
+  document.querySelectorAll('#pose-switch .ps-m').forEach(function (b) {
+    b.onclick = function () {
+      method = b.dataset.m; lastF = -1;
+      document.querySelectorAll('#pose-switch .ps-m').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
+    };
+  });
+  function pick(i) {
+    if (i === cur) return; cur = i; var c = clips[i], base = 'static/video/pose_v5/' + c.file;
+    tEls.forEach(function (t, k) { t.classList.toggle('on', k === i); });
+    if (ALL) { var f = function (v) { return Array.isArray(v) ? v.map(function (x) { return x.toFixed(2); }).join(' / ') : v.toFixed(2); };
+      document.getElementById('ps-info').textContent = c.file + '  \u00b7  #' + c.rank + '  \u00b7  ' + c.label + '  \u00b7  ATE cm  ours ' + f(c.ate.ours) + '   VGGT-\u03a9 ' + f(c.ate.vggt_omega) + '   \u03c03 ' + f(c.ate.pi3); }
+    g = null; lastF = -1; bg.src = base + '_bg.mp4'; wr.src = base + '_wrist.mp4'; wr2.removeAttribute('src'); wr2.load();
+    var go = function (d) { if (cur !== i) return; g = d; if (d.hands === 2) { wr2.src = base + '_wrist2.mp4'; wr2.currentTime = 0; wr2.play().catch(function () {}); } bg.currentTime = 0; wr.currentTime = 0; bg.play().catch(function () {}); wr.play().catch(function () {}); };
+    if (cache[c.file]) go(cache[c.file]); else fetch(base + '.json').then(function (r) { return r.json(); }).then(function (d) { cache[c.file] = d; go(d); });
+  }
+  function draw() {
+    if (!g || bg.readyState < 2) return;
+    var fi = Math.min(g.frames.length - 1, Math.floor(bg.currentTime * g.fps + .001)); fit(cv);
+    var key = fi + '|' + method + '|' + cv.width + '|' + (wr.readyState >= 2 ? Math.floor(wr.currentTime * 30) : -1);
+    if (key === lastKey) return; lastKey = key;
+    [wr, wr2].forEach(function (v) { if (v.readyState >= 2 && Math.abs(v.currentTime - bg.currentTime) > .12) { try { v.currentTime = bg.currentTime; } catch (e) {} } });
+    var fr = g.frames[fi], W = cv.width, H = cv.height, lw = Math.max(2, g.lw * W * .5);
+    ctx.drawImage(bg, 0, 0, W, H);
+    var two = g.hands === 2, hs = two ? [0, 1] : [null], ok = function (q) { return q[0] > -0.6 && q[0] < 1.6 && q[1] > -0.6 && q[1] < 1.6; };
+    // points near / behind the camera plane project far off-canvas: keep only the trailing on-canvas run of the path, hide a broken frustum
+    var at = function (x, h) {
+      var v = h === null ? x : x[h], p = two ? v[0].slice(-10) : v[0], k = p.length, len = 0;
+      // two-hand clips: the head camera turns, so cap the trail at ~0.2 frame widths of on-screen length
+      while (k > 0 && ok(p[k - 1]) && (!two || k === p.length || (len += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1])) < 0.2)) k--;
+      return [p.slice(k), v[1].every(ok) ? v[1] : null]; };
+    hs.forEach(function (h) { geo(ctx, at(fr.gt, h), COL.gt, lw, true, false, true, false); });
+    (method === 'all' ? ['pi3', 'vggt_omega', 'ours'] : [method]).forEach(function (m) { hs.forEach(function (h) { geo(ctx, at(fr[m], h), COL[m], lw, false, true, false, false); }); });
+    hs.forEach(function (h) { geo(ctx, at(fr.gt, h), COL.gt, lw, true, false, false, true); });
+    var iw = W * (two ? .24 : .28), ih = iw * .75, mg = W * .022;
+    [[wr, mg], [two ? wr2 : null, W - mg - iw]].forEach(function (p) {
+      if (!p[0] || p[0].readyState < 2) return;
+      ctx.drawImage(p[0], p[1], mg, iw, ih); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = Math.max(2, W * .004); ctx.strokeRect(p[1], mg, iw, ih);
+    });
+  }
+  var visible = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) { [bg, wr, wr2].forEach(function (v) { if (v.src) v.play().catch(function () {}); }); } else { bg.pause(); wr.pause(); wr2.pause(); } }, { threshold: 0.05 }).observe(cv);
+  (function loop() { if (visible) draw(); requestAnimationFrame(loop); })();
+  pick(0);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  initPoseViewer();
+  initTrack3d();
+});
+
+
+function copyBibtex(button) {
+  var code = document.getElementById('bibtex-code');
+  if (!code) return;
+  var text = code.innerText;
+  var original = button.innerHTML;
+  function showCopied() {
+    button.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i><span>Copied</span>';
+    setTimeout(function () { button.innerHTML = original; }, 1400);
+  }
+  function fallbackSelect() {
+    var r = document.createRange(); r.selectNodeContents(code);
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showCopied).catch(fallbackSelect);
+    } else { fallbackSelect(); }
+  } catch (e) { fallbackSelect(); }
+}
+</script>
+
+</body>
+</html>
