@@ -183,24 +183,11 @@
       <p class="section-eyebrow">Optical Flow</p>
       <h2 class="title is-3">Competitive with UFM using 444&times; fewer labeled pairs</h2>
       <p class="section-intro">
-        With the same network, data, and schedule as UFM-OF, starting from our pretrained model lowers the Sintel Final error by 28% (2.16 &rarr; 1.55), close to the full UFM trained on 444&times; more labeled pairs.
+        With the same network, data, and schedule as UFM-OF, starting from our pretrained model lowers the Sintel Final error by 29%, close to the full UFM trained on 444&times; more labeled pairs.
       </p>
     </div>
-    <div class="results-panel results-plain">
-        <div class="paper-table-wrap" style="max-width:560px;margin:0 auto;">
-          <table class="paper-table">
-            <thead><tr><th class="l">Method</th><th>Labeled pairs</th><th>Sintel Final EPE &darr;</th></tr></thead>
-            <tbody>
-              <tr><td class="l">FlowFormer</td><td>42K</td><td>7.39</td></tr>
-              <tr><td class="l">UniMatch</td><td>42K</td><td>1.73</td></tr>
-              <tr><td class="l">SEA-RAFT</td><td>1,000K</td><td>2.24</td></tr>
-              <tr><td class="l">RoMa</td><td>230,000K</td><td>2.13</td></tr>
-              <tr><td class="l">UFM-Full</td><td>27,500K</td><td class="best">1.44</td></tr>
-              <tr><td class="l">UFM-OF</td><td>62K</td><td>2.16</td></tr>
-              <tr class="ours"><td class="l">Ours</td><td>62K</td><td class="second">1.55</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <div class="results-panel results-plain fc-panel">
+        <figure class="fc" id="flow-chart" aria-label="Sintel Final EPE versus number of labeled training pairs"></figure>
         <p class="table-note" style="text-align:center">Zero-shot optical flow on Sintel Final (EPE on covisible pixels). Baseline numbers are from UFM. UFM-OF and ours share the same network, data, and schedule; ours starts from our pretrained model.</p>
     </div>
   </div>
@@ -305,7 +292,7 @@
       <p class="section-eyebrow">Downstream: End-to-End Driving</p>
       <h2 class="title is-3">From geometry and motion to driving decisions</h2>
       <p class="section-intro">
-        Because the model perceives geometry and motion well, it can also serve as the backbone of a driving policy. We attach a planner head that predicts the ego vehicle&rsquo;s future trajectory and compare without reinforcement learning or multi-trajectory scoring. With only 540M parameters, it achieves the highest rater feedback score on WOD-E2E and the best score on every NAVSIM metric, ahead of 2B&ndash;8B vision-language planners and of planners built on geometry foundation models such as VGGDrive and LFG.
+        We also test whether the learned geometry and motion representations transfer to decision-making in autonomous driving. We attach a planner head that predicts the ego vehicle&rsquo;s future trajectory and, to isolate representation quality, compare all methods without reinforcement learning or multi-trajectory scoring. With only 540M parameters, our model achieves the highest rater feedback score on WOD-E2E and the best score on every NAVSIM metric, ahead of 2B&ndash;8B vision-language planners and of planners built on geometry foundation models such as VGGDrive and LFG.
       </p>
     </div>
     <div class="results-panel results-plain">
@@ -390,6 +377,62 @@
   </div>
 </footer>
 
+<script>
+// Optical flow data efficiency: Sintel Final EPE vs labeled training pairs (paper figure, figs/src/plot_data_efficiency.py).
+document.addEventListener('DOMContentLoaded', function () {
+  var el = document.getElementById('flow-chart'); if (!el) return;
+  var CT = 42.4e3, OF = 61.946e3, ALL = OF + 1.15e6 + 1.8e6 + 688e3 + 14.3e6 + 175e3 + 337e3 + 9e6;
+  var P = [
+    { n: 'FlowFormer', x: CT, y: 7.39, c: 'o', lab: 'r', top: true, k: '42K' },
+    { n: 'UniMatch', x: CT, y: 1.73, c: 'o', lab: 'r', k: '42K' },
+    { n: 'SEA-RAFT', x: CT + 1.0e6, y: 2.24, c: 'o', lab: 'r', k: '1M' },
+    { n: 'RoMa', x: 230e6, y: 2.13, c: 'o', lab: 'b', k: '230M' },
+    { n: 'UFM-Full', x: ALL, y: 1.44, c: 'u', lab: 't', k: '27.5M' },
+    { n: 'UFM-OF', x: OF, y: 2.164, c: 'u', lab: 'r', k: '62K' },
+    { n: 'Ours', x: OF, y: 1.546, c: 's', lab: 'r', k: '62K' }];
+  var W = 760, H = 430, L = 70, R = 24, T = 64, B = 380, BRK = 22;   // main plot y-range spans T..B, FlowFormer row above
+  var lx0 = Math.log10(5e3), lx1 = Math.log10(1.1e9), y0 = 1.30, y1 = 2.35;
+  var X = function (v) { return L + (Math.log10(v) - lx0) / (lx1 - lx0) * (W - L - R); };
+  var Y = function (v) { return B - (v - y0) / (y1 - y0) * (B - T); };
+  var col = { o: '#9aa1ad', u: '#2E6DB4', s: '#F04B14' };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img"><title>Sintel Final EPE versus labeled training pairs</title>';
+  // grid + axes
+  [1e4, 1e5, 1e6, 1e7, 1e8, 1e9].forEach(function (v, i) {
+    s += '<line class="fc-g" x1="' + X(v) + '" x2="' + X(v) + '" y1="' + (T - BRK - 18) + '" y2="' + B + '"/>' +
+         '<text class="fc-tk" x="' + X(v) + '" y="' + (B + 20) + '" text-anchor="middle">' + ['10K', '100K', '1M', '10M', '100M', '1B'][i] + '</text>'; });
+  [1.4, 1.6, 1.8, 2.0, 2.2].forEach(function (v) {
+    s += '<line class="fc-g" x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/>' +
+         '<text class="fc-tk" x="' + (L - 10) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v.toFixed(1) + '</text>'; });
+  var yFF = T - BRK - 8;
+  s += '<text class="fc-tk" x="' + (L - 10) + '" y="' + (yFF + 4) + '" text-anchor="end">7.4</text>';
+  s += '<line class="fc-ax" x1="' + L + '" x2="' + L + '" y1="' + (T - 8) + '" y2="' + B + '"/><line class="fc-ax" x1="' + L + '" x2="' + L + '" y1="' + (yFF - 12) + '" y2="' + (T - BRK + 2) + '"/>';
+  s += '<path class="fc-ax" d="M' + (L - 6) + ' ' + (T - 4) + 'l12 -6M' + (L - 6) + ' ' + (T - BRK + 6) + 'l12 -6"/>';
+  s += '<line class="fc-ax" x1="' + L + '" x2="' + (W - R) + '" y1="' + B + '" y2="' + B + '"/>';
+  s += '<text class="fc-al" x="' + ((L + W - R) / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Labeled training pairs (log scale)</text>';
+  s += '<text class="fc-al" transform="translate(18 ' + ((T + B) / 2) + ') rotate(-90)" text-anchor="middle">Sintel Final EPE ↓</text>';
+  // annotations: 444x arrow and -29% arrow
+  var ya = Y(1.355);
+  s += '<defs><marker id="fca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>' +
+       '<marker id="fcb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F04B14"/></marker></defs>';
+  s += '<line class="fc-ann" x1="' + (X(OF) + 10) + '" x2="' + (X(ALL) - 10) + '" y1="' + ya + '" y2="' + ya + '" marker-start="url(#fca)" marker-end="url(#fca)"/>' +
+       '<text class="fc-at" x="' + ((X(OF) + X(ALL)) / 2) + '" y="' + (ya - 8) + '" text-anchor="middle">444× more labeled pairs</text>';
+  s += '<line class="fc-ann2" x1="' + (X(CT) - 22) + '" x2="' + (X(CT) - 22) + '" y1="' + (Y(2.164) + 8) + '" y2="' + (Y(1.546) - 10) + '" marker-end="url(#fcb)"/>' +
+       '<text class="fc-at2" x="' + (X(CT) - 30) + '" y="' + ((Y(2.164) + Y(1.546)) / 2 + 4) + '" text-anchor="end">−29%</text>' +
+       '<text class="fc-at3" x="' + (X(CT) - 30) + '" y="' + ((Y(2.164) + Y(1.546)) / 2 + 20) + '" text-anchor="end">same labels</text>';
+  // points
+  P.forEach(function (p) {
+    var cx = X(p.x), cy = p.top ? yFF : Y(p.y), c = col[p.c], m;
+    if (p.c === 's') m = '<path d="' + star(cx, cy, 13, 5.5) + '" fill="' + c + '" stroke="#fff" stroke-width="1.5"/>';
+    else if (p.c === 'u') m = '<rect x="' + (cx - 6) + '" y="' + (cy - 6) + '" width="12" height="12" transform="rotate(45 ' + cx + ' ' + cy + ')" fill="' + c + '" stroke="#fff" stroke-width="1.5"/>';
+    else m = '<circle cx="' + cx + '" cy="' + cy + '" r="6.5" fill="' + c + '" stroke="#fff" stroke-width="1.5"/>';
+    var tx = p.lab === 'r' ? cx + 14 : cx, ty = p.lab === 't' ? cy - 14 : p.lab === 'b' ? cy + 22 : cy + 5, an = p.lab === 'r' ? 'start' : 'middle';
+    s += '<g class="fc-pt' + (p.c === 's' ? ' ours' : '') + '"><title>' + p.n + ': ' + p.k + ' labeled pairs, EPE ' + p.y.toFixed(2) + '</title>' + m +
+         '<text x="' + tx + '" y="' + ty + '" text-anchor="' + an + '" fill="' + (p.c === 'o' ? '#6b7280' : c) + '"' + (p.c === 's' ? ' font-weight="700" font-size="17"' : '') + '>' + p.n + ' <tspan class="fc-v">' + p.y.toFixed(2) + '</tspan></text></g>';
+  });
+  el.innerHTML = s + '</svg>';
+  function star(cx, cy, r1, r2) { var d = ''; for (var i = 0; i < 10; i++) { var r = i % 2 ? r2 : r1, a = Math.PI / 5 * i - Math.PI / 2; d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); } return d + 'Z'; }
+});
+</script>
 <script>
 // Frozen-backbone benchmark chart (paper SSL table): one tab per task, one panel per dataset, bars sorted best-first.
 document.addEventListener('DOMContentLoaded', function () {
