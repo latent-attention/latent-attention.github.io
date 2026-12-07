@@ -90,8 +90,10 @@ export class Viewer4D {
   async fetchProgress(url, signal) {
     const r = await fetch(url, { signal, cache: 'no-cache' }); const n = +r.headers.get('content-length') || 0;
     if (!r.body || !n) return r.arrayBuffer();
-    const rd = r.body.getReader(), out = new Uint8Array(n); let got = 0;
-    for (;;) { const { done, value } = await rd.read(); if (done) break; out.set(value, got); got += value.length; this.ui.progress?.(got / n); }
+    // content-length is the compressed size when the server gzips (GitHub Pages), so collect chunks instead of preallocating
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; this.ui.progress?.(Math.min(got / n, 1)); }
+    const out = new Uint8Array(got); let o = 0; for (const c of parts) { out.set(c, o); o += c.length; }
     return out.buffer;
   }
 
