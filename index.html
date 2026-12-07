@@ -183,7 +183,7 @@
       <p class="section-eyebrow">3D Tracking</p>
       <h2 class="title is-3">Depth, camera motion, and 3D tracks from a single video</h2>
       <p class="section-intro">
-        With a D4RT-style decoder on our pretrained model, one forward pass gives per-frame depth, the camera path, and 3D point tracks. Pick a video, then drag to orbit and scroll to zoom.
+        With a D4RT-style decoder on our pretrained model, one forward pass gives per-frame depth, the camera path, and 3D point tracks. Pick a video, or switch to Interactive 3D to orbit and zoom yourself.
       </p>
     </div>
     <div class="t4d">
@@ -193,6 +193,7 @@
           <canvas class="t4d-inset" id="t4d-inset" width="240" height="135" aria-label="Input frame at the current time"></canvas>
           <div class="t4d-hint">Drag to orbit · scroll to zoom · right-drag to pan</div>
           <video class="t4d-video" id="t4d-video" muted loop playsinline preload="none"></video>
+          <button type="button" class="t4d-mode" id="t4d-mode">Interactive 3D</button>
         </div>
         <div class="t4d-controls">
           <button id="t4d-play" class="icon" aria-label="Pause">❚❚</button>
@@ -663,7 +664,7 @@ function initPoseViewer() {
   function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function vid() { var v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); return v; }
   function fit(c) { var r = c.getBoundingClientRect(), dp = Math.min(2, window.devicePixelRatio || 1), w = Math.round(r.width * dp), hh = Math.round(r.height * dp); if (w && (c.width !== w || c.height !== hh)) { c.width = w; c.height = hh; } }
-  function poly(ctx, pts, W, H) { ctx.beginPath(); pts.forEach(function (q, i) { if (i) ctx.lineTo(q[0] * W, q[1] * H); else ctx.moveTo(q[0] * W, q[1] * H); }); }
+  function poly(ctx, pts, W, H) { ctx.beginPath(); var up = true; pts.forEach(function (q) { if (!q) { up = true; return; } if (up) ctx.moveTo(q[0] * W, q[1] * H); else ctx.lineTo(q[0] * W, q[1] * H); up = false; }); }   // null = pen up (break in the path)
   function geo(ctx, g, col, lw, dashed, fill, pathOnly, camOnly) {
     var W = ctx.canvas.width, H = ctx.canvas.height; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     if (!camOnly && g[0].length > 1) {
@@ -682,7 +683,7 @@ function initPoseViewer() {
     ctx.setLineDash([]);
   }
   // default: each dataset's top 4; ?all shows every candidate with its label and ATE (for picking)
-  var ALL = /[?&]all\b/.test(location.search), SHOW = { droid: [1, 2, 3, 4, 7], ego: [1, 2, 3, 11, 14], rh: [] };
+  var ALL = /[?&]all\b/.test(location.search), SHOW = { droid: [1, 2, 3, 4, 7], ego: [1, 2, 0, 11, 5], rh: [] };
   var ORDER = ['droid', 'ego', 'rh'].reduce(function (acc, cat) {
     return acc.concat(POSE_CLIPS.filter(function (c) { return c.cat === cat && (ALL || SHOW[cat].indexOf(c.rank) >= 0); })
       .sort(function (x, y) { return ALL ? x.rank - y.rank : SHOW[cat].indexOf(x.rank) - SHOW[cat].indexOf(y.rank); }).map(function (c) { return c.file; }));
@@ -732,10 +733,13 @@ function initPoseViewer() {
     var two = g.hands === 2, hs = two ? [0, 1] : [null], ok = function (q) { return q[0] > -0.6 && q[0] < 1.6 && q[1] > -0.6 && q[1] < 1.6; };
     // points near / behind the camera plane project far off-canvas: keep only the trailing on-canvas run of the path, hide a broken frustum
     var at = function (x, h) {
-      var v = h === null ? x : x[h], p = two ? v[0].slice(-40) : v[0], k = p.length, len = 0;
-      // two-hand clips: the head camera turns, so cap the trail at ~0.35 frame widths of on-screen length
-      while (k > 0 && ok(p[k - 1]) && (!two || k === p.length || (len += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1])) < 0.35)) k--;
-      return [p.slice(k), v[1].every(ok) ? v[1] : null]; };
+      var v = h === null ? x : x[h], p = v[0], cam = v[1].every(ok) ? v[1] : null;
+      if (!two) { var k = p.length; while (k > 0 && ok(p[k - 1])) k--; return [p.slice(k), cam]; }
+      // two-hand clips: the head camera moves, so old points can fall off-screen or behind it: draw the continuous run that ends at
+      // the current point, back to the first off-canvas point or behind-camera jump (> 0.2 frame widths; real hand steps stay under 0.18)
+      var k = p.length - 1;
+      while (k > 0 && ok(p[k - 1]) && Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]) < 0.2) k--;
+      return [ok(p[p.length - 1]) ? p.slice(k) : [], cam]; };
     hs.forEach(function (h) { geo(ctx, at(fr.gt, h), COL.gt, lw, true, false, true, false); });
     (method === 'all' ? ['pi3', 'vggt_omega', 'ours'] : [method]).forEach(function (m) { hs.forEach(function (h) { geo(ctx, at(fr[m], h), COL[m], lw, false, true, false, false); }); });
     hs.forEach(function (h) { geo(ctx, at(fr.gt, h), COL.gt, lw, true, false, false, true); });
@@ -776,7 +780,7 @@ function copyBibtex(button) {
 <script>
 window.T4D_SCENES = [
   ['droid_rpl_pan_lid', 'Pan lid', 'Robot', 0, 15, 1.5, 0.8], ['dr_rad_table', 'Round table', 'Robot', 20, 20, 1.0, 1.0],
-  ['dt_cross_peds', 'Crosswalk', 'Driving', 0, 15, 1.5, 0.8], ['dt_suv_next', 'Next lane', 'Driving', 0, 15, 1.5, 0.8],
+  ['dt_suv_next', 'Next lane', 'Driving', 0, 15, 1.5, 0.8], ['dt_stop_k', 'Intersection', 'Driving', 0, 15, 1.5, 0.8],
   ['ego_water_cups', 'Water cups', 'Egocentric', 0, 15, 1.5, 0.8], ['ego_shipping_label', 'Shipping label', 'Egocentric', 0, 15, 1.5, 0.8],
   ['swing', 'Swing', 'In the wild', -15, 12, 1.5, 1.1], ['tennis', 'Tennis', 'In the wild', 0, 15, 1.5, 0.8],
 ];
@@ -802,11 +806,13 @@ const ui = {
 };
 const viewer = new Viewer4D($('t4d-viewer'), ui, { occ: true });
 const setPlay = (p) => { viewer.playing = p; $('t4d-play').textContent = p ? '❚❚' : '▶'; $('t4d-play').ariaLabel = p ? 'Pause' : 'Play'; };
-const VID = 'static/video/track3d_v5/', vEl = $('t4d-video'), card = document.querySelector('#track3d .t4d-card');
+const VID = 'static/video/track3d_v5/', REC = 'static/video/track3d_rec/', vEl = $('t4d-video'), card = document.querySelector('#track3d .t4d-card');
+let interactive = false;   // default: a pre-rendered orbit of the same scene; the button opens the live 3D viewer
 function show() {
-  const [id, , , az, el, zoom, pad, centreMix, bg] = cur, isVid = id.startsWith('video:');
-  card.classList.toggle('is-video', isVid);
-  if (isVid) { setPlay(false); const f = id.slice(6); if (vEl.dataset.f !== f) { vEl.dataset.f = f; vEl.src = VID + f + '.mp4'; } vEl.play().catch(() => {}); return; }
+  const [id, , , az, el, zoom, pad, centreMix, bg] = cur, isVid = id.startsWith('video:'), isRec = !isVid && !interactive;
+  card.classList.toggle('is-video', isVid || isRec); $('t4d-mode').textContent = interactive ? 'Back to video' : 'Interactive 3D';
+  if (isVid || isRec) { setPlay(false); const src = isVid ? VID + id.slice(6) + '.mp4' : REC + id + '.mp4';
+    if (vEl.dataset.src !== src) { vEl.dataset.src = src; vEl.poster = src.replace('.mp4', '_poster.jpg'); vEl.src = src; } vEl.play().catch(() => {}); return; }
   vEl.pause(); setPlay(true);
   if (loadedId !== id) { loadedId = id; viewer.load(`${BASE}/${id}`, { az, el, zoom, pad, centreMix, bg }); }
 }
@@ -817,7 +823,7 @@ GROUPS.forEach((g) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 't4d-scene' + (s === cur ? ' on' : '');
     const poster = s[0].startsWith('video:') ? `${VID}${s[0].slice(6)}_poster.jpg` : `${BASE}/${s[0]}/poster.jpg`;
     b.innerHTML = `<img src="${poster}" alt="" loading="lazy"><span>${s[1]}</span>`;
-    b.onclick = () => { document.querySelectorAll('#track3d .t4d-scene').forEach(x => x.classList.remove('on')); b.classList.add('on'); cur = s; show(); };
+    b.onclick = () => { document.querySelectorAll('#track3d .t4d-scene').forEach(x => x.classList.remove('on')); b.classList.add('on'); cur = s; interactive = false; show(); };
     d.querySelector('.t4d-scenes').appendChild(b);
   });
 });
@@ -826,6 +832,7 @@ $('t4d-play').onclick = () => setPlay(!viewer.playing);
 $('t4d-scrub').addEventListener('input', (e) => { viewer.dragging = true; setPlay(false); viewer.setFrame(+e.target.value); });
 $('t4d-scrub').addEventListener('change', () => { viewer.dragging = false; });
 $('t4d-reset').onclick = () => viewer.resetView();
+$('t4d-mode').onclick = () => { interactive = !interactive; show(); };
 }
 </script>
 <script>

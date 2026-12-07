@@ -1001,3 +1001,7 @@ body.pw-lock { overflow: hidden; }
 .dv-t.on { opacity: 1; border-color: #0a8fb0; box-shadow: 0 0 0 2px rgba(10, 143, 176, .16); }
 .dv-note { text-align: center; margin-top: 10px; }
 @media (max-width: 760px) { .dv { width: 100%; left: 0; transform: none; } .dv-t { width: 96px; } }
+
+#track3d .t4d-mode { position: absolute; top: 12px; left: 12px; z-index: 6; border: 1px solid rgba(31,36,48,.15); background: rgba(255,255,255,.92); color: #1f2430; font: 600 .85rem 'Google Sans', sans-serif; padding: 6px 14px; border-radius: 999px; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+#track3d .t4d-mode:hover { background: #1f2430; color: #fff; }
+#track3d .t4d-card.is-video .t4d-hint { display: none; }
