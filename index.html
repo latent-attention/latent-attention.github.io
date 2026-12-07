@@ -682,7 +682,7 @@ function initPoseViewer() {
     ctx.setLineDash([]);
   }
   // default: each dataset's top 4; ?all shows every candidate with its label and ATE (for picking)
-  var ALL = /[?&]all\b/.test(location.search), SHOW = { droid: [1, 2, 3, 4, 5], ego: [1, 2, 3, 11, 12], rh: [] };
+  var ALL = /[?&]all\b/.test(location.search), SHOW = { droid: [1, 2, 3, 4, 7], ego: [1, 2, 3, 11, 14], rh: [] };
   var ORDER = ['droid', 'ego', 'rh'].reduce(function (acc, cat) {
     return acc.concat(POSE_CLIPS.filter(function (c) { return c.cat === cat && (ALL || SHOW[cat].indexOf(c.rank) >= 0); })
       .sort(function (x, y) { return ALL ? x.rank - y.rank : SHOW[cat].indexOf(x.rank) - SHOW[cat].indexOf(y.rank); }).map(function (c) { return c.file; }));
@@ -732,9 +732,9 @@ function initPoseViewer() {
     var two = g.hands === 2, hs = two ? [0, 1] : [null], ok = function (q) { return q[0] > -0.6 && q[0] < 1.6 && q[1] > -0.6 && q[1] < 1.6; };
     // points near / behind the camera plane project far off-canvas: keep only the trailing on-canvas run of the path, hide a broken frustum
     var at = function (x, h) {
-      var v = h === null ? x : x[h], p = two ? v[0].slice(-10) : v[0], k = p.length, len = 0;
-      // two-hand clips: the head camera turns, so cap the trail at ~0.2 frame widths of on-screen length
-      while (k > 0 && ok(p[k - 1]) && (!two || k === p.length || (len += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1])) < 0.2)) k--;
+      var v = h === null ? x : x[h], p = two ? v[0].slice(-40) : v[0], k = p.length, len = 0;
+      // two-hand clips: the head camera turns, so cap the trail at ~0.35 frame widths of on-screen length
+      while (k > 0 && ok(p[k - 1]) && (!two || k === p.length || (len += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1])) < 0.35)) k--;
       return [p.slice(k), v[1].every(ok) ? v[1] : null]; };
     hs.forEach(function (h) { geo(ctx, at(fr.gt, h), COL.gt, lw, true, false, true, false); });
     (method === 'all' ? ['pi3', 'vggt_omega', 'ours'] : [method]).forEach(function (m) { hs.forEach(function (h) { geo(ctx, at(fr[m], h), COL[m], lw, false, true, false, false); }); });
