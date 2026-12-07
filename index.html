@@ -15,10 +15,14 @@
   <link rel="stylesheet" href="./static/css/academicons.min.css">
   <link rel="stylesheet" href="./static/css/index.css">
   <link rel="stylesheet" href="./static/css/latent.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
 </head>
 <body>
 
-<a class="skip-link" href="#abstract">Skip to content</a>
+<a class="skip-link" href="#results">Skip to content</a>
 
 <nav class="site-nav" aria-label="Primary navigation">
   <a class="site-mark" href="#top" aria-label="Latent Attention Models home">
@@ -26,11 +30,12 @@
     <span>Latent Attention</span>
   </a>
   <div class="site-nav-links">
-    <a href="#abstract">Abstract</a>
+    <a href="#results">Benchmarks</a>
+    <a href="#pose">Out of Distribution</a>
     <a href="#method">Method</a>
-    <a href="#pose">Camera Pose</a>
-    <a href="#results">Results</a>
+    <a href="#track3d">3D Tracking</a>
     <a href="#scaling">Scaling</a>
+    <a href="#driving">Driving</a>
     <a href="#BibTeX">Citation</a>
   </div>
   <a class="site-nav-paper" aria-disabled="true" role="link">
@@ -83,52 +88,42 @@
   </div>
 </section>
 
-<section class="section content-section" id="abstract">
+<section class="section results-section" id="results">
   <div class="container is-max-desktop">
     <div class="section-heading is-centered">
-      <p class="section-eyebrow">Abstract</p>
-      <h2 class="title is-3">Self-supervised learning for geometry and motion</h2>
-    </div>
-    <div class="abstract-panel content">
-      <p>
-        We propose Latent Attention Models, a novel self-supervised learning method for geometry- and motion-focused representations disentangled from appearance in videos.
-        Going beyond latent action models (LAMs), we represent dense scene dynamics using a spatiotemporal array of latent tokens that directly encode the cross-frame attention maps computed in standard LAMs, thereby capturing dense correspondences.
-        To prevent appearance leakage, we introduce two key techniques: asymmetric latent spaces between inverse and forward dynamics models, and appearance-free KQ attention for structure-appearance disentanglement.
-        Under controlled evaluation settings, our approach outperforms leading self-supervised methods on nearly all geometry and motion benchmarks.
-        On Sintel Final, we achieve competitive optical flow accuracy against state-of-the-art UFM with 444&times; fewer labeled training pairs, while reducing error by 29% under matched supervision.
-        For camera pose estimation, our approach outperforms all existing state-of-the-art methods, including VGGT-&Omega;, on out-of-distribution hand-mounted camera videos.
-        Our results position Latent Attention Models as a potential new paradigm for self-supervised representation learning focused on geometry and motion.
-      </p>
-    </div>
-  </div>
-</section>
-
-<section class="section method-section" id="method">
-  <div class="container is-max-desktop">
-    <div class="section-heading is-centered">
-      <p class="section-eyebrow">Method</p>
-      <h2 class="title is-3">From a single action token to a grid of latent attention tokens</h2>
+      <p class="section-eyebrow">Self-Supervised Learning</p>
+      <h2 class="title is-3">A new state of the art in self-supervised learning for geometry and motion</h2>
       <p class="section-intro">
-        Latent action models compress each frame transition into a single action token. We instead predict one latent token per patch that encodes where it moves. The tokens only form the attention queries, and the inverse model reads DINOv2 features while the forward model rebuilds RGB pixels, so the tokens cannot simply copy appearance.
+        Every backbone is frozen and probed with the same task head, training data, and schedule. Ours is the best on 11 of 14 benchmarks, ahead of DINOv2, V-JEPA&nbsp;2, V-JEPA&nbsp;2.1, and VideoMAE.
       </p>
     </div>
-    <figure class="mx-fig">
-      <img src="static/img/method_figure_hd.jpg" alt="Latent action model (top) versus latent attention model (middle), and downstream transfer (bottom).">
-    </figure>
+    <div class="pc-ctrl pc-ctrl-c">
+      <div class="tt-seg" role="tablist" aria-label="Geometry tasks" id="ssl-tabs">
+        <button type="button" class="tt-b on" data-k="0" role="tab" aria-selected="true">Camera pose</button>
+        <button type="button" class="tt-b" data-k="1" role="tab" aria-selected="false">Optical flow</button>
+        <button type="button" class="tt-b" data-k="2" role="tab" aria-selected="false">Video depth</button>
+        <button type="button" class="tt-b" data-k="3" role="tab" aria-selected="false">2D tracking</button>
+        <button type="button" class="tt-b" data-k="4" role="tab" aria-selected="false">3D tracking</button>
+      </div>
+    </div>
+    <div class="pc" id="ssl-chart"></div>
+    <p class="table-note pc-note"><span id="ssl-unit"></span> &dagger; The probe is trained on this dataset; all other panels test transfer to unseen datasets.</p>
   </div>
 </section>
 
 <section class="section" id="pose">
   <div class="container is-max-desktop">
     <div class="section-heading is-centered">
-      <p class="section-eyebrow">Camera Pose</p>
-      <h2 class="title is-3">Robot and human wrist cameras</h2>
+      <p class="section-eyebrow">Out of Distribution</p>
+      <h2 class="title is-3">Where self-supervision shines most</h2>
       <p class="section-intro">
-        Predicted camera paths against the ground truth, on robot and human wrist videos held out from training, compared with &pi;<sup>3</sup> and VGGT-&Omega;.
+        Out of distribution, ours even beats state-of-the-art geometry foundation models trained on massive curated, labeled data.
       </p>
     </div>
+    <h3 class="subsection-title">Camera pose on robot and human wrist cameras</h3>
+    <p class="subsection-intro">Predicted camera paths against the ground truth, on robot and human wrist videos held out from training, compared with &pi;<sup>3</sup> and VGGT-&Omega;.</p>
     <div class="ps" id="pose-switch">
-      <div class="ps-stage"><canvas id="ps-cv" aria-label="Predicted and ground-truth camera path"></canvas></div>
+      <div class="ps-duo"><div class="ps-stage"><canvas id="ps-cv" aria-label="Predicted and ground-truth camera path"></canvas><span class="ps-lab" id="ps-lab-bg">Side view</span></div><div class="ps-wrists" id="ps-wrists"><div class="ps-w"><span class="ps-lab" id="ps-lab-w1">Wrist view</span></div><div class="ps-w"><span class="ps-lab">Right wrist</span></div></div></div>
       <div class="ps-methods" role="radiogroup" aria-label="Method">
         <button type="button" class="ps-m" data-m="pi3" role="radio"><i class="pw-sw" style="background:#1E64C8"></i>&pi;<sup>3</sup></button>
         <button type="button" class="ps-m" data-m="vggt_omega" role="radio"><i class="pw-sw" style="background:#9646E6"></i>VGGT-&Omega;</button>
@@ -151,44 +146,63 @@
     </div>
     <div class="pc" id="pose-chart"></div>
     <p class="table-note pc-note"><span id="pc-unit"></span> All baselines are run from their public checkpoints through the same evaluation pipeline.<span id="pose-note-id" hidden> &Dagger;RE10K for ours is evaluated in sequential rather than random frame order.</span></p>
-  </div>
-</section>
-
-<section class="section results-section" id="results">
-  <div class="container is-max-desktop">
-    <div class="section-heading is-centered">
-      <p class="section-eyebrow">Benchmark Results</p>
-      <h2 class="title is-3">One frozen representation, many geometry tasks</h2>
-      <p class="section-intro">
-        Every backbone is frozen and probed with the same task head, training data, and schedule.
-      </p>
-    </div>
-    <div class="pc-ctrl pc-ctrl-c">
-      <div class="tt-seg" role="tablist" aria-label="Geometry tasks" id="ssl-tabs">
-        <button type="button" class="tt-b on" data-k="0" role="tab" aria-selected="true">Camera pose</button>
-        <button type="button" class="tt-b" data-k="1" role="tab" aria-selected="false">Optical flow</button>
-        <button type="button" class="tt-b" data-k="2" role="tab" aria-selected="false">Video depth</button>
-        <button type="button" class="tt-b" data-k="3" role="tab" aria-selected="false">2D tracking</button>
-        <button type="button" class="tt-b" data-k="4" role="tab" aria-selected="false">3D tracking</button>
-      </div>
-    </div>
-    <div class="pc" id="ssl-chart"></div>
-    <p class="table-note pc-note"><span id="ssl-unit"></span> &dagger; The probe is trained on this dataset; all other panels test transfer to unseen datasets.</p>
-  </div>
-</section>
-
-<section class="section content-section" id="flow">
-  <div class="container is-max-desktop">
-    <div class="section-heading is-centered">
-      <p class="section-eyebrow">Optical Flow</p>
-      <h2 class="title is-3">Competitive with UFM using 444&times; fewer labeled pairs</h2>
-      <p class="section-intro">
-        With the same network, data, and schedule as UFM-OF, starting from our pretrained model lowers the Sintel Final error by 29%, close to the full UFM trained on 444&times; more labeled pairs.
-      </p>
-    </div>
+    <div class="ood-flow">
+      <h3 class="subsection-title">Optical flow: close to UFM with 444&times; fewer labeled pairs</h3>
+      <p class="subsection-intro">With the same network, data, and schedule as UFM-OF, starting from our pretrained model lowers the Sintel Final error by 29%, close to the full UFM trained on 444&times; more labeled pairs.</p>
     <div class="results-panel results-plain fc-panel">
         <figure class="fc" id="flow-chart" aria-label="Sintel Final EPE versus number of labeled training pairs"></figure>
+        <div class="fc-tiles">
+          <figure><video src="static/video/flow_tiles/breakdance.mp4" poster="static/video/flow_tiles/breakdance.jpg" muted loop playsinline autoplay preload="metadata"></video></figure>
+          <figure><video src="static/video/flow_tiles/horsejump.mp4" poster="static/video/flow_tiles/horsejump.jpg" muted loop playsinline autoplay preload="metadata"></video></figure>
+          <figure><video src="static/video/flow_tiles/camel.mp4" poster="static/video/flow_tiles/camel.jpg" muted loop playsinline autoplay preload="metadata"></video></figure>
+        </div>
         <p class="table-note" style="text-align:center">Zero-shot optical flow on Sintel Final (EPE on covisible pixels). Baseline numbers are from UFM. UFM-OF and ours share the same network, data, and schedule; ours starts from our pretrained model.</p>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="section method-section" id="method">
+  <div class="container is-max-desktop">
+    <div class="section-heading is-centered">
+      <p class="section-eyebrow">Method</p>
+      <h2 class="title is-3">From a single action token to a grid of latent attention tokens</h2>
+      <p class="section-intro">
+        Latent action models compress each frame transition into a single action token. We instead predict one latent token per patch that encodes where it moves. The tokens only form the attention queries, and the inverse model reads DINOv2 features while the forward model rebuilds RGB pixels, so the tokens cannot simply copy appearance.
+      </p>
+    </div>
+    <figure class="mx-fig">
+      <img src="static/img/method_figure_hd.jpg" alt="Latent action model (top) versus latent attention model (middle), and downstream transfer (bottom).">
+    </figure>
+  </div>
+</section>
+
+<section class="section content-section" id="track3d">
+  <div class="container is-max-desktop">
+    <div class="section-heading is-centered">
+      <p class="section-eyebrow">3D Tracking</p>
+      <h2 class="title is-3">Depth, camera motion, and 3D tracks from a single video</h2>
+      <p class="section-intro">
+        With a C4RT decoder on our pretrained model, one forward pass gives per-frame depth, the camera path, and 3D point tracks. Pick a video, then drag to orbit and scroll to zoom.
+      </p>
+    </div>
+    <div class="t4d">
+      <div class="t4d-card">
+        <div class="t4d-viewer" id="t4d-viewer">
+          <div class="t4d-loading" id="t4d-loading"><span>Loading scene…</span><div class="bar"><i id="t4d-lbar"></i></div></div>
+          <canvas class="t4d-inset" id="t4d-inset" width="240" height="135" aria-label="Input frame at the current time"></canvas>
+          <div class="t4d-hint">Drag to orbit · scroll to zoom · right-drag to pan</div>
+          <video class="t4d-video" id="t4d-video" muted loop playsinline preload="none"></video>
+        </div>
+        <div class="t4d-controls">
+          <button id="t4d-play" class="icon" aria-label="Pause">❚❚</button>
+          <input id="t4d-scrub" type="range" min="0" max="1" value="0" step="0.01" aria-label="Time">
+          <span id="t4d-count" class="count">01 / 01</span>
+          <button id="t4d-reset">Reset view</button>
+        </div>
+      </div>
+      <div id="t4d-groups"></div>
+      <p class="t4d-note">Static background accumulated over the clip, moving objects per frame, and 3D tracks on the moving objects. Videos: DROID, Waymo Open Dataset (TAPVid-3D DriveTrack), egocentric head-camera recordings, DAVIS.</p>
     </div>
   </div>
 </section>
@@ -220,6 +234,88 @@
     <p class="table-note">From the paper's scaling table (475M backbone, frozen, 16-frame clips). None of these benchmarks is used in pre-training or pose training.</p>
   </div>
 </section>
+
+<section class="section results-section" id="driving">
+  <div class="container is-max-desktop">
+    <div class="section-heading is-centered">
+      <p class="section-eyebrow">Downstream: End-to-End Driving</p>
+      <h2 class="title is-3">From geometry and motion to driving decisions</h2>
+      <p class="section-intro">
+        We also test whether the learned geometry and motion representations transfer to decision-making in autonomous driving. We attach a planner head that predicts the ego vehicle&rsquo;s future trajectory and, to isolate representation quality, compare all methods without reinforcement learning or multi-trajectory scoring. With only 540M parameters, our model achieves the highest rater feedback score on WOD-E2E and the best score on every NAVSIM metric, ahead of 2B&ndash;8B vision-language planners and of planners built on geometry foundation models such as VGGDrive and LFG.
+      </p>
+    </div>
+    <div class="dv">
+      <div class="dv-stage"><video id="dv-v" muted loop playsinline preload="none" aria-label="Planned trajectory of our model on a recorded drive"></video></div>
+      <div class="dv-thumbs" id="dv-thumbs"></div>
+      <p class="table-note dv-note">Open-loop replay of recorded drives: our model's planned trajectory (colored) against the human driver (dashed). Waymo Open Dataset (WOD-E2E) and NAVSIM / nuPlan.</p>
+    </div>
+    <div class="results-panel results-plain">
+        <div class="columns">
+          <div class="column">
+            <div class="paper-table-wrap">
+              <table class="paper-table">
+                <thead><tr class="group"><th class="l" colspan="2">WOD-E2E (test)</th><th>ADE@3s &darr;</th><th>ADE@5s &darr;</th><th>RFS &uarr;</th></tr></thead>
+                <tbody>
+                  <tr><td class="l">Swin-Trajectory</td><td class="p">36M</td><td>1.21</td><td>2.81</td><td>7.54</td></tr>
+                  <tr><td class="l">DiffusionLTF</td><td class="p">60M</td><td>1.36</td><td>2.89</td><td>7.72</td></tr>
+                  <tr><td class="l">UniPlan</td><td class="p">60M</td><td>1.31</td><td>2.99</td><td class="second">7.78</td></tr>
+                  <tr><td class="l">LightEMMA</td><td class="p">8B*</td><td>1.71</td><td>3.74</td><td>6.52</td></tr>
+                  <tr><td class="l">NaiveEMMA</td><td class="p">3B</td><td>1.32</td><td>3.02</td><td>7.53</td></tr>
+                  <tr><td class="l">dVLM-AD</td><td class="p">8B*</td><td>1.29</td><td>3.02</td><td>7.63</td></tr>
+                  <tr><td class="l">HMVLM</td><td class="p">3B</td><td>1.33</td><td>3.07</td><td>7.74</td></tr>
+                  <tr><td class="l">MindVLA-U1</td><td class="p">2B*</td><td class="best">1.16</td><td class="second">2.67</td><td>7.77</td></tr>
+                  <tr><td class="l">Qwen-Drive-1.0</td><td class="p">5B</td><td class="second">1.19</td><td class="best">2.65</td><td class="second">7.78</td></tr>
+                  <tr class="ours"><td class="l">Ours</td><td class="p">540M</td><td>1.23</td><td>2.77</td><td class="best">7.84</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="column">
+            <div class="paper-table-wrap">
+              <table class="paper-table">
+                <thead><tr class="group"><th class="l" colspan="2">NAVSIM v1.1 (navtest)</th><th>NC</th><th>DAC</th><th>EP</th><th>TTC</th><th>PDMS &uarr;</th></tr></thead>
+                <tbody>
+                  <tr><td class="l">TransFuser</td><td class="p">56M</td><td>97.7</td><td>92.8</td><td>79.2</td><td>92.8</td><td>84.0</td></tr>
+                  <tr><td class="l">DiffusionDrive</td><td class="p">60M</td><td>98.2</td><td>96.2</td><td>82.2</td><td>94.7</td><td>88.1</td></tr>
+                  <tr><td class="l">Epona</td><td class="p">2.5B</td><td>97.9</td><td>95.1</td><td>80.4</td><td>93.8</td><td>86.2</td></tr>
+                  <tr><td class="l">ReCogDrive</td><td class="p">8B</td><td>98.3</td><td>95.1</td><td>81.1</td><td>94.3</td><td>86.8</td></tr>
+                  <tr><td class="l">AutoVLA</td><td class="p">3B*</td><td>96.9</td><td>92.4</td><td>75.8</td><td>88.1</td><td>80.5</td></tr>
+                  <tr><td class="l">Qwen-Drive-1.0</td><td class="p">5B</td><td>98.4</td><td class="second">96.6</td><td>82.4</td><td>94.7</td><td>88.2</td></tr>
+                  <tr><td class="l">VGGDrive</td><td class="p">7B*</td><td class="second">98.6</td><td>96.3</td><td class="second">82.9</td><td class="second">95.6</td><td class="second">88.8</td></tr>
+                  <tr><td class="l">LFG</td><td class="p">1.5B</td><td>98.2</td><td>93.7</td><td>79.1</td><td>94.4</td><td>85.2</td></tr>
+                  <tr class="ours"><td class="l">Ours</td><td class="p">540M</td><td class="best">99.1</td><td class="best">97.2</td><td class="best">83.7</td><td class="best">96.3</td><td class="best">90.0</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p class="table-note" style="text-align:center">Params are total parameters; * base VLM size only.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Abstract section removed from the page (kept here):
+<section class="section content-section" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="section-heading is-centered">
+      <p class="section-eyebrow">Abstract</p>
+      <h2 class="title is-3">Self-supervised learning for geometry and motion</h2>
+    </div>
+    <div class="abstract-panel content">
+      <p>
+        We propose Latent Attention Models, a novel self-supervised learning method for geometry- and motion-focused representations disentangled from appearance in videos.
+        Going beyond latent action models (LAMs), we represent dense scene dynamics using a spatiotemporal array of latent tokens that directly encode the cross-frame attention maps computed in standard LAMs, thereby capturing dense correspondences.
+        To prevent appearance leakage, we introduce two key techniques: asymmetric latent spaces between inverse and forward dynamics models, and appearance-free KQ attention for structure-appearance disentanglement.
+        Under controlled evaluation settings, our approach outperforms leading self-supervised methods on nearly all geometry and motion benchmarks.
+        On Sintel Final, we achieve competitive optical flow accuracy against state-of-the-art UFM with 444&times; fewer labeled training pairs, while reducing error by 29% under matched supervision.
+        For camera pose estimation, our approach outperforms all existing state-of-the-art methods, including VGGT-&Omega;, on out-of-distribution hand-mounted camera videos.
+        Our results position Latent Attention Models as a potential new paradigm for self-supervised representation learning focused on geometry and motion.
+      </p>
+    </div>
+  </div>
+</section>
+-->
+
 <script>
 (function () {
   var G = [ { name: 'Head camera', sub: 'EgoDemo', v: [2.02, 1.58, 0.99, 0.80] },
@@ -285,60 +381,6 @@
   });
 })();
 </script>
-
-<section class="section results-section" id="driving">
-  <div class="container is-max-desktop">
-    <div class="section-heading is-centered">
-      <p class="section-eyebrow">Downstream: End-to-End Driving</p>
-      <h2 class="title is-3">From geometry and motion to driving decisions</h2>
-      <p class="section-intro">
-        We also test whether the learned geometry and motion representations transfer to decision-making in autonomous driving. We attach a planner head that predicts the ego vehicle&rsquo;s future trajectory and, to isolate representation quality, compare all methods without reinforcement learning or multi-trajectory scoring. With only 540M parameters, our model achieves the highest rater feedback score on WOD-E2E and the best score on every NAVSIM metric, ahead of 2B&ndash;8B vision-language planners and of planners built on geometry foundation models such as VGGDrive and LFG.
-      </p>
-    </div>
-    <div class="results-panel results-plain">
-        <div class="columns">
-          <div class="column">
-            <div class="paper-table-wrap">
-              <table class="paper-table">
-                <thead><tr class="group"><th class="l" colspan="2">WOD-E2E (test)</th><th>ADE@3s &darr;</th><th>ADE@5s &darr;</th><th>RFS &uarr;</th></tr></thead>
-                <tbody>
-                  <tr><td class="l">Swin-Trajectory</td><td class="p">36M</td><td>1.21</td><td>2.81</td><td>7.54</td></tr>
-                  <tr><td class="l">DiffusionLTF</td><td class="p">60M</td><td>1.36</td><td>2.89</td><td>7.72</td></tr>
-                  <tr><td class="l">UniPlan</td><td class="p">60M</td><td>1.31</td><td>2.99</td><td class="second">7.78</td></tr>
-                  <tr><td class="l">LightEMMA</td><td class="p">8B*</td><td>1.71</td><td>3.74</td><td>6.52</td></tr>
-                  <tr><td class="l">NaiveEMMA</td><td class="p">3B</td><td>1.32</td><td>3.02</td><td>7.53</td></tr>
-                  <tr><td class="l">dVLM-AD</td><td class="p">8B*</td><td>1.29</td><td>3.02</td><td>7.63</td></tr>
-                  <tr><td class="l">HMVLM</td><td class="p">3B</td><td>1.33</td><td>3.07</td><td>7.74</td></tr>
-                  <tr><td class="l">MindVLA-U1</td><td class="p">2B*</td><td class="best">1.16</td><td class="second">2.67</td><td>7.77</td></tr>
-                  <tr><td class="l">Qwen-Drive-1.0</td><td class="p">5B</td><td class="second">1.19</td><td class="best">2.65</td><td class="second">7.78</td></tr>
-                  <tr class="ours"><td class="l">Ours</td><td class="p">540M</td><td>1.23</td><td>2.77</td><td class="best">7.84</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div class="column">
-            <div class="paper-table-wrap">
-              <table class="paper-table">
-                <thead><tr class="group"><th class="l" colspan="2">NAVSIM v1.1 (navtest)</th><th>NC</th><th>DAC</th><th>EP</th><th>TTC</th><th>PDMS &uarr;</th></tr></thead>
-                <tbody>
-                  <tr><td class="l">TransFuser</td><td class="p">56M</td><td>97.7</td><td>92.8</td><td>79.2</td><td>92.8</td><td>84.0</td></tr>
-                  <tr><td class="l">DiffusionDrive</td><td class="p">60M</td><td>98.2</td><td>96.2</td><td>82.2</td><td>94.7</td><td>88.1</td></tr>
-                  <tr><td class="l">Epona</td><td class="p">2.5B</td><td>97.9</td><td>95.1</td><td>80.4</td><td>93.8</td><td>86.2</td></tr>
-                  <tr><td class="l">ReCogDrive</td><td class="p">8B</td><td>98.3</td><td>95.1</td><td>81.1</td><td>94.3</td><td>86.8</td></tr>
-                  <tr><td class="l">AutoVLA</td><td class="p">3B*</td><td>96.9</td><td>92.4</td><td>75.8</td><td>88.1</td><td>80.5</td></tr>
-                  <tr><td class="l">Qwen-Drive-1.0</td><td class="p">5B</td><td>98.4</td><td class="second">96.6</td><td>82.4</td><td>94.7</td><td>88.2</td></tr>
-                  <tr><td class="l">VGGDrive</td><td class="p">7B*</td><td class="second">98.6</td><td>96.3</td><td class="second">82.9</td><td class="second">95.6</td><td class="second">88.8</td></tr>
-                  <tr><td class="l">LFG</td><td class="p">1.5B</td><td>98.2</td><td>93.7</td><td>79.1</td><td>94.4</td><td>85.2</td></tr>
-                  <tr class="ours"><td class="l">Ours</td><td class="p">540M</td><td class="best">99.1</td><td class="best">97.2</td><td class="best">83.7</td><td class="best">96.3</td><td class="best">90.0</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-        <p class="table-note" style="text-align:center">Params are total parameters; * base VLM size only.</p>
-    </div>
-  </div>
-</section>
 
 <section class="section citation-section" id="BibTeX">
   <div class="container is-max-desktop content">
@@ -412,13 +454,17 @@ document.addEventListener('DOMContentLoaded', function () {
   s += '<text class="fc-al" transform="translate(18 ' + ((T + B) / 2) + ') rotate(-90)" text-anchor="middle">Sintel Final EPE ↓</text>';
   // annotations: 444x arrow and -29% arrow
   var ya = Y(1.355);
-  s += '<defs><marker id="fca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7280"/></marker>' +
-       '<marker id="fcb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F04B14"/></marker></defs>';
-  s += '<line class="fc-ann" x1="' + (X(OF) + 10) + '" x2="' + (X(ALL) - 10) + '" y1="' + ya + '" y2="' + ya + '" marker-start="url(#fca)" marker-end="url(#fca)"/>' +
-       '<text class="fc-at" x="' + ((X(OF) + X(ALL)) / 2) + '" y="' + (ya - 8) + '" text-anchor="middle">444× more labeled pairs</text>';
-  s += '<line class="fc-ann2" x1="' + (X(CT) - 22) + '" x2="' + (X(CT) - 22) + '" y1="' + (Y(2.164) + 8) + '" y2="' + (Y(1.546) - 10) + '" marker-end="url(#fcb)"/>' +
-       '<text class="fc-at2" x="' + (X(CT) - 30) + '" y="' + ((Y(2.164) + Y(1.546)) / 2 + 4) + '" text-anchor="end">−29%</text>' +
-       '<text class="fc-at3" x="' + (X(CT) - 30) + '" y="' + ((Y(2.164) + Y(1.546)) / 2 + 20) + '" text-anchor="end">same labels</text>';
+  // animated on scroll-in: points appear (baselines, UFM, ours), then the -29% arrow draws down, then the 444x arrow extends
+  var ax = X(CT) - 22, ay1 = Y(2.164) + 8, ay2 = Y(1.546) - 4, xl = X(OF) + 8, xr = X(ALL) - 8;
+  var tri = function (pts, c) { return '<path d="M' + pts.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L') + 'Z" fill="' + c + '"/>'; };
+  s += '<g class="fc-anim" style="--d:2.0s"><line class="fc-ann2" pathLength="1" x1="' + ax + '" x2="' + ax + '" y1="' + ay1 + '" y2="' + (ay2 - 8) + '"/>' +
+       '<g class="fc-late" style="--d:2.7s">' + tri([[ax - 7, ay2 - 11], [ax + 7, ay2 - 11], [ax, ay2]], '#F04B14') +
+       '<text class="fc-at2" x="' + (X(CT) - 30) + '" y="' + ((ay1 + ay2) / 2 + 4) + '" text-anchor="end">\u221229%</text>' +
+       '<text class="fc-at3" x="' + (X(CT) - 30) + '" y="' + ((ay1 + ay2) / 2 + 20) + '" text-anchor="end">same labels</text></g></g>';
+  s += '<g class="fc-anim" style="--d:3.1s"><line class="fc-ann" pathLength="1" x1="' + (xl + 8) + '" x2="' + (xr - 8) + '" y1="' + ya + '" y2="' + ya + '"/>' +
+       '<g class="fc-late" style="--d:3.8s">' + tri([[xl, ya], [xl + 10, ya - 5], [xl + 10, ya + 5]], '#6b7280') + tri([[xr, ya], [xr - 10, ya - 5], [xr - 10, ya + 5]], '#6b7280') +
+       '<text class="fc-at" x="' + ((X(OF) + X(ALL)) / 2) + '" y="' + (ya - 8) + '" text-anchor="middle">444\u00d7 more labeled pairs</text></g></g>';
+  var DEL = { 'FlowFormer': 0, 'UniMatch': .15, 'SEA-RAFT': .3, 'RoMa': .45, 'UFM-OF': .9, 'UFM-Full': 1.15, 'Ours': 1.6 };
   // points
   P.forEach(function (p) {
     var cx = X(p.x), cy = p.top ? yFF : Y(p.y), c = col[p.c], m;
@@ -426,10 +472,12 @@ document.addEventListener('DOMContentLoaded', function () {
     else if (p.c === 'u') m = '<rect x="' + (cx - 6) + '" y="' + (cy - 6) + '" width="12" height="12" transform="rotate(45 ' + cx + ' ' + cy + ')" fill="' + c + '" stroke="#fff" stroke-width="1.5"/>';
     else m = '<circle cx="' + cx + '" cy="' + cy + '" r="6.5" fill="' + c + '" stroke="#fff" stroke-width="1.5"/>';
     var tx = p.lab === 'r' ? cx + 14 : cx, ty = p.lab === 't' ? cy - 14 : p.lab === 'b' ? cy + 22 : cy + 5, an = p.lab === 'r' ? 'start' : 'middle';
-    s += '<g class="fc-pt' + (p.c === 's' ? ' ours' : '') + '"><title>' + p.n + ': ' + p.k + ' labeled pairs, EPE ' + p.y.toFixed(2) + '</title>' + m +
+    s += '<g class="fc-pt' + (p.c === 's' ? ' ours' : '') + '" style="--d:' + DEL[p.n] + 's"><title>' + p.n + ': ' + p.k + ' labeled pairs, EPE ' + p.y.toFixed(2) + '</title>' + m +
          '<text x="' + tx + '" y="' + ty + '" text-anchor="' + an + '" fill="' + (p.c === 'o' ? '#6b7280' : c) + '"' + (p.c === 's' ? ' font-weight="700" font-size="17"' : '') + '>' + p.n + ' <tspan class="fc-v">' + p.y.toFixed(2) + '</tspan></text></g>';
   });
   el.innerHTML = s + '</svg>';
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es.forEach(function (e) { el.classList.toggle('play', e.isIntersecting); }); }, { threshold: 0.45 }).observe(el);
+  else el.classList.add('play');
   function star(cx, cy, r1, r2) { var d = ''; for (var i = 0; i < 10; i++) { var r = i % 2 ? r2 : r1, a = Math.PI / 5 * i - Math.PI / 2; d += (i ? 'L' : 'M') + (cx + r * Math.cos(a)).toFixed(1) + ' ' + (cy + r * Math.sin(a)).toFixed(1); } return d + 'Z'; }
 });
 </script>
@@ -549,14 +597,15 @@ document.addEventListener('DOMContentLoaded', function () {
 // Camera pose clips: rendered from the same per-window predictions as the paper's pose figure.
 var POSE_CLIPS = [{"cat":"droid","file":"droid_towel","label":"DROID: put a towel in a bowl","rank":1,"ate":{"pi3":8.53,"vggt_omega":2.21,"ours":0.99}},{"cat":"droid","file":"droid_can","label":"DROID: pick up a can","rank":2,"ate":{"pi3":5.42,"vggt_omega":1.65,"ours":0.75}},{"cat":"droid","file":"droid_fold","label":"DROID: fold a towel","rank":3,"ate":{"pi3":3.96,"vggt_omega":3.57,"ours":1.66}},{"cat":"droid","file":"droid_marker","label":"DROID: put a marker in a bowl","rank":4,"ate":{"pi3":2.98,"vggt_omega":1.59,"ours":0.78}},{"cat":"droid","file":"droid_button","label":"DROID: press a power-strip switch","rank":5,"ate":{"pi3":1.53,"vggt_omega":1.54,"ours":0.8}},{"cat":"droid","file":"droid_stir","label":"DROID: stir with a spoon","rank":6,"ate":{"pi3":0.8,"vggt_omega":0.71,"ours":0.43}},{"cat":"droid","file":"droid_pour","label":"DROID: pour into a bowl","rank":7,"ate":{"pi3":4.04,"vggt_omega":1.6,"ours":1.21}},{"cat":"droid","file":"droid_lid","label":"DROID: take a lid off a pot","rank":8,"ate":{"pi3":1.36,"vggt_omega":0.57,"ours":0.45}},{"cat":"ego","file":"ego_mirror","label":"EgoDemo: arrange toiletries at a mirror","rank":0,"ate":{"pi3":[4.04,3.98],"vggt_omega":[6.83,3.2],"ours":[2.96,2.69]}},{"cat":"ego","file":"ego_markers","label":"EgoDemo: cap whiteboard markers","rank":1,"ate":{"pi3":[6.63,7.29],"vggt_omega":[4.7,7.05],"ours":[1.95,2.53]}},{"cat":"ego","file":"ego_reinforce","label":"EgoDemo: tape a damaged box","rank":2,"ate":{"pi3":[1.21,1.73],"vggt_omega":[1.46,1.2],"ours":[1.05,0.72]}},{"cat":"ego","file":"ego_labels","label":"EgoDemo: adjust shelf labels","rank":3,"ate":{"pi3":[1.0,1.29],"vggt_omega":[0.94,1.64],"ours":[0.5,0.56]}},{"cat":"ego","file":"ego_package","label":"EgoDemo: handle damaged packaging","rank":4,"ate":{"pi3":[0.74,0.94],"vggt_omega":[0.56,0.85],"ours":[0.27,0.37]}},{"cat":"ego","file":"ego_cutlery","label":"EgoDemo: refill disposable cutlery","rank":5,"ate":{"pi3":[2.11,5.54],"vggt_omega":[2.4,4.13],"ours":[1.52,2.42]}},{"cat":"ego","file":"ego_paper","label":"EgoDemo: hand out paper","rank":6,"ate":{"pi3":[2.68,5.71],"vggt_omega":[2.37,5.0],"ours":[2.06,2.15]}},{"cat":"ego","file":"ego_rack","label":"EgoDemo: straighten items on a rack","rank":7,"ate":{"pi3":[1.56,1.52],"vggt_omega":[5.13,1.83],"ours":[1.3,1.06]}},{"cat":"ego","file":"ego_flour","label":"EgoDemo: pour flour","rank":8,"ate":{"pi3":[4.19,11.34],"vggt_omega":[4.1,9.58],"ours":[3.54,4.89]}},{"cat":"ego","file":"ego_cables","label":"EgoDemo: organize charging cables","rank":10,"ate":{"pi3":[1.28,2.11],"vggt_omega":[1.55,3.5],"ours":[1.18,2.01]}},{"cat":"ego","file":"ego_tea","label":"EgoDemo: arrange tea and coffee","rank":11,"ate":{"pi3":[1.46,1.53],"vggt_omega":[0.96,2.18],"ours":[0.8,1.51]}},{"cat":"ego","file":"ego_tapeend","label":"EgoDemo: finish a tape end","rank":12,"ate":{"pi3":[5.4,4.61],"vggt_omega":[7.42,8.94],"ours":[1.92,3.55]}},{"cat":"ego","file":"ego_books","label":"EgoDemo: upright and stack books","rank":13,"ate":{"pi3":[0.99,1.92],"vggt_omega":[0.86,2.42],"ours":[0.86,1.04]}},{"cat":"rh","file":"rh_0008","label":"RH20T: place a block at a marked spot","rank":1,"ate":{"pi3":4.89,"vggt_omega":5.68,"ours":1.49}},{"cat":"rh","file":"rh_0028","label":"RH20T: close a drawer","rank":2,"ate":{"pi3":3.63,"vggt_omega":3.62,"ours":1.58}},{"cat":"rh","file":"rh_0021","label":"RH20T: press a lamp button","rank":3,"ate":{"pi3":1.46,"vggt_omega":1.73,"ours":0.95}},{"cat":"rh","file":"rh_0094","label":"RH20T: open a box","rank":4,"ate":{"pi3":1.82,"vggt_omega":2.03,"ours":0.73}},{"cat":"rh","file":"rh_0118","label":"RH20T: turn on a tap","rank":5,"ate":{"pi3":1.59,"vggt_omega":1.8,"ours":1.18}},{"cat":"rh","file":"rh_0035","label":"RH20T: pick up a small block","rank":6,"ate":{"pi3":1.73,"vggt_omega":1.07,"ours":0.87}},{"cat":"rh","file":"rh_0103","label":"RH20T: drag a plate into a goal","rank":7,"ate":{"pi3":3.19,"vggt_omega":2.32,"ours":1.81}},{"cat":"rh","file":"rh_0120","label":"RH20T: screw in a light bulb","rank":8,"ate":{"pi3":1.92,"vggt_omega":1.58,"ours":1.24}},{"cat":"ego","file":"ego_extra1","label":"EgoDemo: clean up desk trash","rank":14,"ate":{"pi3":[8.65,5.9],"vggt_omega":[7.74,9.04],"ours":[3.33,2.76]}},{"cat":"ego","file":"ego_extra2","label":"EgoDemo: wipe a locker handle","rank":15,"ate":{"pi3":[2.57,6.08],"vggt_omega":[4.01,8.86],"ours":[1.89,3.98]}}];
 var POSE_TABS = [['droid', 'DROID', 'fa-robot'], ['ego', 'EgoDemo', 'fa-hand-paper'], ['rh', 'RH20T', 'fa-cogs']];
-var TRACK_CLIPS = ['robot_droid_bowl', 'wild_desert_car_crowd', 'wild_pickup_truck'];
+var TRACK_CLIPS = ['ego_shipping_label', 'drive_city_intersection'];
+var TRACK_CAPS = ['Head-mounted camera: attaching a shipping label.', 'Driving: a city intersection.'];
 
 function initTrack3d() {
   var v = document.getElementById('tk3-v'), row = document.getElementById('tk3-thumbs'); if (!v) return;
-  var base = 'static/video/track3d_v4/', btns = [];
+  var base = 'static/video/track3d_v5/', btns = [], cap = document.getElementById('tk3-cap');
   function pick(i) {
     btns.forEach(function (b, k) { b.classList.toggle('on', k === i); });
-    v.poster = base + TRACK_CLIPS[i] + '.jpg'; v.src = base + TRACK_CLIPS[i] + '.mp4'; v.play().catch(function () {});
+    v.poster = base + TRACK_CLIPS[i] + '.jpg'; v.src = base + TRACK_CLIPS[i] + '.mp4'; v.play().catch(function () {}); if (cap) cap.textContent = TRACK_CAPS[i] || '';
   }
   TRACK_CLIPS.forEach(function (f, i) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'tk3-t'; b.setAttribute('aria-label', 'Clip ' + (i + 1));
@@ -633,7 +682,7 @@ function initPoseViewer() {
     ctx.setLineDash([]);
   }
   // default: each dataset's top 4; ?all shows every candidate with its label and ATE (for picking)
-  var ALL = /[?&]all\b/.test(location.search), SHOW = { droid: [1, 2, 3, 4, 5], ego: [0, 1, 3, 11, 12], rh: [] };
+  var ALL = /[?&]all\b/.test(location.search), SHOW = { droid: [1, 2, 3, 4, 5], ego: [1, 2, 3, 11, 12], rh: [] };
   var ORDER = ['droid', 'ego', 'rh'].reduce(function (acc, cat) {
     return acc.concat(POSE_CLIPS.filter(function (c) { return c.cat === cat && (ALL || SHOW[cat].indexOf(c.rank) >= 0); })
       .sort(function (x, y) { return ALL ? x.rank - y.rank : SHOW[cat].indexOf(x.rank) - SHOW[cat].indexOf(y.rank); }).map(function (c) { return c.file; }));
@@ -642,6 +691,7 @@ function initPoseViewer() {
   var clips = ORDER.map(function (f) { return POSE_CLIPS.filter(function (c) { return c.file === f; })[0]; }).filter(Boolean);
   var NAMES = { droid: 'Robot wrist', ego: 'Human wrist', rh: 'RH20T' };
   var bg = vid(), wr = vid(), wr2 = vid(), g = null, cache = {}, method = 'ours', cur = -1, ctx = cv.getContext('2d'), lastF = -1, lastKey = '';
+  var wbox = document.getElementById('ps-wrists'), wps = wbox.querySelectorAll('.ps-w'); wps[0].insertBefore(wr, wps[0].firstChild); wps[1].insertBefore(wr2, wps[1].firstChild);
   var thumbs = document.getElementById('ps-thumbs'), tEls = [];
   ['droid', 'ego', 'rh'].forEach(function (cat) {
     if (!clips.some(function (c) { return c.cat === cat; })) return;
@@ -668,7 +718,7 @@ function initPoseViewer() {
     if (ALL) { var f = function (v) { return Array.isArray(v) ? v.map(function (x) { return x.toFixed(2); }).join(' / ') : v.toFixed(2); };
       document.getElementById('ps-info').textContent = c.file + '  \u00b7  #' + c.rank + '  \u00b7  ' + c.label + '  \u00b7  ATE cm  ours ' + f(c.ate.ours) + '   VGGT-\u03a9 ' + f(c.ate.vggt_omega) + '   \u03c03 ' + f(c.ate.pi3); }
     g = null; lastF = -1; bg.src = base + '_bg.mp4'; wr.src = base + '_wrist.mp4'; wr2.removeAttribute('src'); wr2.load();
-    var go = function (d) { if (cur !== i) return; g = d; if (d.hands === 2) { wr2.src = base + '_wrist2.mp4'; wr2.currentTime = 0; wr2.play().catch(function () {}); } bg.currentTime = 0; wr.currentTime = 0; bg.play().catch(function () {}); wr.play().catch(function () {}); };
+    var go = function (d) { if (cur !== i) return; g = d; var two = d.hands === 2; wbox.classList.toggle('two', two); document.getElementById('ps-lab-bg').textContent = two ? 'Head view' : 'Side view'; document.getElementById('ps-lab-w1').textContent = two ? 'Left wrist' : 'Wrist view'; if (d.hands === 2) { wr2.src = base + '_wrist2.mp4'; wr2.currentTime = 0; wr2.play().catch(function () {}); } bg.currentTime = 0; wr.currentTime = 0; bg.play().catch(function () {}); wr.play().catch(function () {}); };
     if (cache[c.file]) go(cache[c.file]); else fetch(base + '.json').then(function (r) { return r.json(); }).then(function (d) { cache[c.file] = d; go(d); });
   }
   function draw() {
@@ -689,11 +739,6 @@ function initPoseViewer() {
     hs.forEach(function (h) { geo(ctx, at(fr.gt, h), COL.gt, lw, true, false, true, false); });
     (method === 'all' ? ['pi3', 'vggt_omega', 'ours'] : [method]).forEach(function (m) { hs.forEach(function (h) { geo(ctx, at(fr[m], h), COL[m], lw, false, true, false, false); }); });
     hs.forEach(function (h) { geo(ctx, at(fr.gt, h), COL.gt, lw, true, false, false, true); });
-    var iw = W * (two ? .24 : .28), ih = iw * .75, mg = W * .022;
-    [[wr, mg], [two ? wr2 : null, W - mg - iw]].forEach(function (p) {
-      if (!p[0] || p[0].readyState < 2) return;
-      ctx.drawImage(p[0], p[1], mg, iw, ih); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = Math.max(2, W * .004); ctx.strokeRect(p[1], mg, iw, ih);
-    });
   }
   var visible = true;
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) { [bg, wr, wr2].forEach(function (v) { if (v.src) v.play().catch(function () {}); }); } else { bg.pause(); wr.pause(); wr2.pause(); } }, { threshold: 0.05 }).observe(cv);
@@ -728,5 +773,77 @@ function copyBibtex(button) {
 }
 </script>
 
+<script>
+window.T4D_SCENES = [
+  ['droid_rpl_pan_lid', 'Pan lid', 'Robot', 0, 15, 1.5, 0.8], ['dr_rad_table', 'Round table', 'Robot', 20, 20, 1.0, 1.0],
+  ['dt_cross_peds', 'Crosswalk', 'Driving', 0, 15, 1.5, 0.8], ['dt_suv_next', 'Next lane', 'Driving', 0, 15, 1.5, 0.8],
+  ['ego_water_cups', 'Water cups', 'Egocentric', 0, 15, 1.5, 0.8], ['ego_shipping_label', 'Shipping label', 'Egocentric', 0, 15, 1.5, 0.8],
+  ['swing', 'Swing', 'In the wild', -15, 12, 1.5, 1.1], ['tennis', 'Tennis', 'In the wild', 0, 15, 1.5, 0.8],
+];
+</script>
+<script type="module">
+import { Viewer4D } from './static/scenes3d/viewer.js?v=1';
+const SCENES = window.T4D_SCENES, GROUPS = [null], BASE = 'static/scenes3d';
+const $ = (id) => document.getElementById(id);
+if ($('t4d-viewer')) {
+let cur = SCENES[0], loadedId = null, lastF = -1;
+const inset = $('t4d-inset').getContext('2d');
+const ui = {
+  status: (on) => { $('t4d-loading').style.display = on ? 'flex' : 'none'; },
+  progress: (p) => { $('t4d-lbar').style.width = `${Math.round(p * 100)}%`; },
+  loaded: (m) => { $('t4d-scrub').max = m.T - 1; lastF = -1; $('t4d-inset').height = Math.round(240 * m.hw[0] / m.hw[1]); },
+  frame: (f, sprite) => {
+    if (!viewer.dragging) $('t4d-scrub').value = viewer.t;
+    if (f === lastF || !sprite.complete || !viewer.meta) return; lastF = f;
+    const s = viewer.meta.sprite, c = f % s.cols, r = Math.floor(f / s.cols);
+    inset.drawImage(sprite, c * s.w, r * s.h, s.w, s.h, 0, 0, $('t4d-inset').width, $('t4d-inset').height);
+    $('t4d-count').textContent = `${String(f + 1).padStart(2, '0')} / ${viewer.meta.T}`;
+  },
+};
+const viewer = new Viewer4D($('t4d-viewer'), ui, { occ: true });
+const setPlay = (p) => { viewer.playing = p; $('t4d-play').textContent = p ? '❚❚' : '▶'; $('t4d-play').ariaLabel = p ? 'Pause' : 'Play'; };
+const VID = 'static/video/track3d_v5/', vEl = $('t4d-video'), card = document.querySelector('#track3d .t4d-card');
+function show() {
+  const [id, , , az, el, zoom, pad, centreMix, bg] = cur, isVid = id.startsWith('video:');
+  card.classList.toggle('is-video', isVid);
+  if (isVid) { setPlay(false); const f = id.slice(6); if (vEl.dataset.f !== f) { vEl.dataset.f = f; vEl.src = VID + f + '.mp4'; } vEl.play().catch(() => {}); return; }
+  vEl.pause(); setPlay(true);
+  if (loadedId !== id) { loadedId = id; viewer.load(`${BASE}/${id}`, { az, el, zoom, pad, centreMix, bg }); }
+}
+GROUPS.forEach((g) => {
+  const list = SCENES; if (!list.length) return;
+  const d = document.createElement('div'); d.className = 't4d-group'; d.innerHTML = `<div class="t4d-scenes"></div>`; $('t4d-groups').appendChild(d);
+  list.forEach((s) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 't4d-scene' + (s === cur ? ' on' : '');
+    const poster = s[0].startsWith('video:') ? `${VID}${s[0].slice(6)}_poster.jpg` : `${BASE}/${s[0]}/poster.jpg`;
+    b.innerHTML = `<img src="${poster}" alt="" loading="lazy"><span>${s[1]}</span>`;
+    b.onclick = () => { document.querySelectorAll('#track3d .t4d-scene').forEach(x => x.classList.remove('on')); b.classList.add('on'); cur = s; show(); };
+    d.querySelector('.t4d-scenes').appendChild(b);
+  });
+});
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { show(); o.disconnect(); } }, { rootMargin: '300px' }).observe($('t4d-viewer'));
+$('t4d-play').onclick = () => setPlay(!viewer.playing);
+$('t4d-scrub').addEventListener('input', (e) => { viewer.dragging = true; setPlay(false); viewer.setFrame(+e.target.value); });
+$('t4d-scrub').addEventListener('change', () => { viewer.dragging = false; });
+$('t4d-reset').onclick = () => viewer.resetView();
+}
+</script>
+<script>
+// Driving: planned trajectories on recorded drives (pre-rendered), one player with a clip picker
+(function () {
+  var v = document.getElementById('dv-v'), row = document.getElementById('dv-thumbs'); if (!v) return;
+  var C = [['navsim10_vegas_uturn', 'U-turn'], ['waymo_4e9f3d7a', 'Night intersection'], ['navsim10_boston_peds', 'Pedestrians'], ['waymo_c383a9ab', 'Hill turns'],
+           ['navsim10_sg_turn', 'Left-hand traffic'], ['waymo_1afa50ee', 'Construction zone'], ['navsim10_pitt_turn', 'Intersection turn'], ['waymo_0414d4f6', 'Cyclists']];
+  var base = 'static/video/driving/', bs = [];
+  function pick(i) { bs.forEach(function (b, k) { b.classList.toggle('on', k === i); }); v.poster = base + C[i][0] + '.jpg'; v.src = base + C[i][0] + '.mp4'; v.play().catch(function () {}); }
+  C.forEach(function (c, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'dv-t';
+    b.innerHTML = '<img src="' + base + c[0] + '.jpg" alt="" loading="lazy"><span>' + c[1] + '</span>'; b.onclick = function () { pick(i); }; row.appendChild(b); bs.push(b);
+  });
+  var started = false;
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { if (es[0].isIntersecting) { if (!started) { started = true; pick(0); } else v.play().catch(function () {}); } else v.pause(); }, { threshold: 0.1 }).observe(v);
+  else pick(0);
+})();
+</script>
 </body>
 </html>
