@@ -943,10 +943,11 @@ body.pw-lock { overflow: hidden; }
 .fc .fc-late { opacity: 0; transition: opacity .4s ease var(--d); }
 .fc.play .fc-late { opacity: 1; }
 .fc:not(.play) * { transition-delay: 0s !important; transition-duration: 0s !important; }
-.fc-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 820px; margin: 18px auto 4px; }
-.fc-tiles figure { margin: 0; border-radius: 10px; overflow: hidden; background: #fff; border: 1px solid #e3e7ee; aspect-ratio: 16 / 9; }
-.fc-tiles video { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 600px) { .fc-tiles { grid-template-columns: 1fr 1fr; } .fc-tiles figure:last-child { display: none; } }
+.fc-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 960px; margin: 22px auto 0; }
+.fc-tiles figure { margin: 0; border-radius: 10px; overflow: hidden; background: #fff; border: 1px solid #e3e7ee; box-shadow: 0 6px 18px rgba(16, 24, 40, .06); aspect-ratio: 640 / 724; }
+.fc-tiles video { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 0; object-fit: cover; }
+.fc-tiles-note { text-align: center; color: #5b6472; font-size: .85rem; margin: 10px auto 18px; }
+@media (max-width: 600px) { .fc-tiles { grid-template-columns: 1fr; max-width: 360px; } }
 @media (prefers-reduced-motion: reduce) { .fc .fc-pt, .fc .fc-late { opacity: 1; transform: none; } .fc .fc-anim line { stroke-dashoffset: 0; } }
 #pose .ood-flow h3.subsection-title { left: auto; transform: none; width: auto; }
 
@@ -983,7 +984,7 @@ body.pw-lock { overflow: hidden; }
 #track3d .t4d-scene { width: 116px; flex: none; }
 @media (max-width: 600px) { #track3d .t4d-scene { width: 96px; } }
 
-#track3d .t4d-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; display: none; z-index: 4; }
+#track3d .t4d-video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0; border-radius: 0; object-fit: contain; background: #fff; display: none; z-index: 4; }
 #track3d .t4d-card.is-video .t4d-video { display: block; }
 #track3d .t4d-card.is-video .t4d-controls, #track3d .t4d-card.is-video .t4d-hint, #track3d .t4d-card.is-video .t4d-inset { visibility: hidden; }
 #track3d .t4d-scenes { flex-wrap: wrap; justify-content: center; }
@@ -992,7 +993,7 @@ body.pw-lock { overflow: hidden; }
 /* driving: planned-trajectory clips */
 .dv { width: min(1180px, calc(100vw - 32px)); position: relative; left: 50%; transform: translateX(-50%); margin: 6px 0 34px; }
 .dv-stage { border-radius: 14px; overflow: hidden; background: #0b111b; aspect-ratio: 16 / 9; box-shadow: 0 14px 40px rgba(16, 24, 40, .14); }
-.dv-stage video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dv-stage video { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; }
 .dv-thumbs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
 .dv-t { width: 128px; padding: 0; border: 1px solid #e3e7ee; border-radius: 10px; overflow: hidden; background: #fff; cursor: pointer; opacity: .7; text-align: left; font-family: 'Google Sans', sans-serif; transition: opacity .2s, border-color .2s, box-shadow .2s; }
 .dv-t img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }

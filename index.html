@@ -153,9 +153,10 @@
         <figure class="fc" id="flow-chart" aria-label="Sintel Final EPE versus number of labeled training pairs"></figure>
         <div class="fc-tiles">
           <figure><video src="static/video/flow_tiles/breakdance.mp4" poster="static/video/flow_tiles/breakdance.jpg" muted loop playsinline autoplay preload="metadata"></video></figure>
-          <figure><video src="static/video/flow_tiles/horsejump.mp4" poster="static/video/flow_tiles/horsejump.jpg" muted loop playsinline autoplay preload="metadata"></video></figure>
-          <figure><video src="static/video/flow_tiles/camel.mp4" poster="static/video/flow_tiles/camel.jpg" muted loop playsinline autoplay preload="metadata"></video></figure>
+          <figure><video src="static/video/flow_tiles/judo.mp4" poster="static/video/flow_tiles/judo.jpg" muted loop playsinline autoplay preload="metadata"></video></figure>
+          <figure><video src="static/video/flow_tiles/tennis.mp4" poster="static/video/flow_tiles/tennis.jpg" muted loop playsinline autoplay preload="metadata"></video></figure>
         </div>
+        <p class="fc-tiles-note">Our flow on DAVIS videos. Color shows direction and its strength shows speed; white means no motion.</p>
         <p class="table-note" style="text-align:center">Zero-shot optical flow on Sintel Final (EPE on covisible pixels). Baseline numbers are from UFM. UFM-OF and ours share the same network, data, and schedule; ours starts from our pretrained model.</p>
     </div>
     </div>
@@ -183,7 +184,7 @@
       <p class="section-eyebrow">3D Tracking</p>
       <h2 class="title is-3">Depth, camera motion, and 3D tracks from a single video</h2>
       <p class="section-intro">
-        With a D4RT-style decoder on our pretrained model, one forward pass gives per-frame depth, the camera path, and 3D point tracks. Pick a video, or switch to Interactive 3D to orbit and zoom yourself.
+        With a D4RT-style decoder on our pretrained model, one forward pass gives per-frame depth, the camera path, and 3D point tracks. Pick a video below.
       </p>
     </div>
     <div class="t4d">
@@ -193,7 +194,6 @@
           <canvas class="t4d-inset" id="t4d-inset" width="240" height="135" aria-label="Input frame at the current time"></canvas>
           <div class="t4d-hint">Drag to orbit · scroll to zoom · right-drag to pan</div>
           <video class="t4d-video" id="t4d-video" muted loop playsinline preload="none"></video>
-          <button type="button" class="t4d-mode" id="t4d-mode">Interactive 3D</button>
         </div>
         <div class="t4d-controls">
           <button id="t4d-play" class="icon" aria-label="Pause">❚❚</button>
@@ -248,7 +248,7 @@
     <div class="dv">
       <div class="dv-stage"><video id="dv-v" muted loop playsinline preload="none" aria-label="Planned trajectory of our model on a recorded drive"></video></div>
       <div class="dv-thumbs" id="dv-thumbs"></div>
-      <p class="table-note dv-note">Open-loop replay of recorded drives: our model's planned trajectory (colored) against the human driver (dashed). Waymo Open Dataset (WOD-E2E) and NAVSIM / nuPlan.</p>
+      <p class="table-note dv-note">Open-loop replay of recorded drives: our model's planned trajectory (colored, predicted every frame at 10 Hz and smoothed over ±0.4 s for display) against the human driver (dashed). Waymo Open Dataset (WOD-E2E) and NAVSIM / nuPlan.</p>
     </div>
     <div class="results-panel results-plain">
         <div class="columns">
@@ -807,10 +807,10 @@ const ui = {
 const viewer = new Viewer4D($('t4d-viewer'), ui, { occ: true });
 const setPlay = (p) => { viewer.playing = p; $('t4d-play').textContent = p ? '❚❚' : '▶'; $('t4d-play').ariaLabel = p ? 'Pause' : 'Play'; };
 const VID = 'static/video/track3d_v5/', REC = 'static/video/track3d_rec/', vEl = $('t4d-video'), card = document.querySelector('#track3d .t4d-card');
-let interactive = false;   // default: a pre-rendered orbit of the same scene; the button opens the live 3D viewer
+const interactive = false;   // pre-rendered orbit videos only (live 3D viewer toggle removed)
 function show() {
   const [id, , , az, el, zoom, pad, centreMix, bg] = cur, isVid = id.startsWith('video:'), isRec = !isVid && !interactive;
-  card.classList.toggle('is-video', isVid || isRec); $('t4d-mode').textContent = interactive ? 'Back to video' : 'Interactive 3D';
+  card.classList.toggle('is-video', isVid || isRec);
   if (isVid || isRec) { setPlay(false); const src = isVid ? VID + id.slice(6) + '.mp4' : REC + id + '.mp4';
     if (vEl.dataset.src !== src) { vEl.dataset.src = src; vEl.poster = src.replace('.mp4', '_poster.jpg'); vEl.src = src; } vEl.play().catch(() => {}); return; }
   vEl.pause(); setPlay(true);
@@ -823,7 +823,7 @@ GROUPS.forEach((g) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 't4d-scene' + (s === cur ? ' on' : '');
     const poster = s[0].startsWith('video:') ? `${VID}${s[0].slice(6)}_poster.jpg` : `${BASE}/${s[0]}/poster.jpg`;
     b.innerHTML = `<img src="${poster}" alt="" loading="lazy"><span>${s[1]}</span>`;
-    b.onclick = () => { document.querySelectorAll('#track3d .t4d-scene').forEach(x => x.classList.remove('on')); b.classList.add('on'); cur = s; interactive = false; show(); };
+    b.onclick = () => { document.querySelectorAll('#track3d .t4d-scene').forEach(x => x.classList.remove('on')); b.classList.add('on'); cur = s; show(); };
     d.querySelector('.t4d-scenes').appendChild(b);
   });
 });
@@ -832,7 +832,6 @@ $('t4d-play').onclick = () => setPlay(!viewer.playing);
 $('t4d-scrub').addEventListener('input', (e) => { viewer.dragging = true; setPlay(false); viewer.setFrame(+e.target.value); });
 $('t4d-scrub').addEventListener('change', () => { viewer.dragging = false; });
 $('t4d-reset').onclick = () => viewer.resetView();
-$('t4d-mode').onclick = () => { interactive = !interactive; show(); };
 }
 </script>
 <script>
