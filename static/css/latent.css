@@ -1006,3 +1006,32 @@ body.pw-lock { overflow: hidden; }
 #track3d .t4d-mode { position: absolute; top: 12px; left: 12px; z-index: 6; border: 1px solid rgba(31,36,48,.15); background: rgba(255,255,255,.92); color: #1f2430; font: 600 .85rem 'Google Sans', sans-serif; padding: 6px 14px; border-radius: 999px; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
 #track3d .t4d-mode:hover { background: #1f2430; color: #fff; }
 #track3d .t4d-card.is-video .t4d-hint { display: none; }
+
+/* ---- One page column (like vggt-omega.github.io): every section shares the same width and left/right edges.
+   Titles stay centered; intros and captions span the column instead of sitting in a narrow centered box. ---- */
+@media screen and (min-width: 1024px) {
+  section.section > .container.is-max-desktop { max-width: min(1180px, calc(100vw - 48px)) !important; width: 100%; }
+  .mw-card, #pose .pv, #results .results-plain, #pose .pw, #pose .ps-thumbs, #method .mx-fig, #method .mx-leak, #method .mw2,
+  #pose .pc-ctrl, #pose .pc, #pose .pc-note, #results .pc-ctrl, #results .pc, #results .pc-note,
+  #pose .pc-ctrl ~ .x, #pose h3.subsection-title:last-of-type, .ps-duo, .dv {
+    left: auto !important; transform: none !important; width: 100% !important; max-width: none !important;
+  }
+  .results-panel { max-width: none; }
+}
+.section-heading { max-width: none; }
+.section-heading .section-intro { max-width: none; margin-left: 0; margin-right: 0; text-align: justify; }
+#track3d .t4d { max-width: none; }
+.fc-tiles { max-width: none; }
+.subsection-intro { max-width: none; text-align: justify; }
+.table-note, .fc-tiles-note { text-align: left !important; }
+
+/* auto-rotating SSL tabs: a thin bar fills under the active tab until the next one */
+#ssl-tabs .tt-b { position: relative; }
+#ssl-tabs.auto .tt-b.on::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 3px; height: 2px; border-radius: 2px; background: #F04B14; transform-origin: left; transform: scaleX(var(--p, 0)); opacity: .8; }
+
+/* Method onward: one narrower column (benchmark results above keep the wide column) */
+@media screen and (min-width: 1024px) {
+  #method > .container.is-max-desktop, #track3d > .container.is-max-desktop, #scaling > .container.is-max-desktop,
+  #driving > .container.is-max-desktop, #abstract > .container.is-max-desktop, #BibTeX > .container.is-max-desktop { max-width: min(1000px, calc(100vw - 48px)) !important; }
+}
+@media screen and (min-width: 1024px) { #driving .dv-thumbs { flex-wrap: nowrap; } #driving .dv-t { width: auto; flex: 1 1 0; min-width: 0; max-width: 128px; } #driving .dv-t span { font-size: .76rem; line-height: 1.25; } }

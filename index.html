@@ -127,8 +127,8 @@
       <div class="ps-methods" role="radiogroup" aria-label="Method">
         <button type="button" class="ps-m" data-m="pi3" role="radio"><i class="pw-sw" style="background:#1E64C8"></i>&pi;<sup>3</sup></button>
         <button type="button" class="ps-m" data-m="vggt_omega" role="radio"><i class="pw-sw" style="background:#9646E6"></i>VGGT-&Omega;</button>
-        <button type="button" class="ps-m on ours" data-m="ours" role="radio" aria-checked="true"><i class="pw-sw" style="background:#F04B14"></i>Ours</button>
-        <button type="button" class="ps-m" data-m="all" role="radio">All</button>
+        <button type="button" class="ps-m ours" data-m="ours" role="radio"><i class="pw-sw" style="background:#F04B14"></i>Ours</button>
+        <button type="button" class="ps-m on" data-m="all" role="radio" aria-checked="true">All</button>
       </div>
       <div class="ps-thumbs" id="ps-thumbs"></div>
       <p class="ps-info" id="ps-info"></p>
@@ -193,7 +193,7 @@
           <div class="t4d-loading" id="t4d-loading"><span>Loading scene…</span><div class="bar"><i id="t4d-lbar"></i></div></div>
           <canvas class="t4d-inset" id="t4d-inset" width="240" height="135" aria-label="Input frame at the current time"></canvas>
           <div class="t4d-hint">Drag to orbit · scroll to zoom · right-drag to pan</div>
-          <video class="t4d-video" id="t4d-video" muted loop playsinline preload="none"></video>
+          <video class="t4d-video" id="t4d-video" muted playsinline preload="none"></video>
         </div>
         <div class="t4d-controls">
           <button id="t4d-play" class="icon" aria-label="Pause">❚❚</button>
@@ -224,7 +224,6 @@
           <button type="button" class="scale-step" data-step="1" role="tab"><i class="scale-sw" style="background:#a3bddb"></i><span class="scale-step-t">+ Navigation video</span><span class="scale-step-s">walking tours, home tours</span></button>
           <button type="button" class="scale-step" data-step="2" role="tab"><i class="scale-sw" style="background:#6f9cca"></i><span class="scale-step-t">+ Head-mounted video</span><span class="scale-step-s">egocentric head cameras</span></button>
           <button type="button" class="scale-step" data-step="3" role="tab"><i class="scale-sw" style="background:#005097"></i><span class="scale-step-t">+ Wrist-mounted video</span><span class="scale-step-s">robot and human wrist cameras</span></button>
-          <button type="button" class="la-btn scale-replay" id="scale-replay"><i class="fas fa-redo" aria-hidden="true"></i> Replay</button>
         </div>
         <div class="scale-chart-wrap">
           <p class="scale-axis-t">Camera pose error on out-of-distribution sets, ATE (cm) &darr;</p>
@@ -246,7 +245,7 @@
       </p>
     </div>
     <div class="dv">
-      <div class="dv-stage"><video id="dv-v" muted loop playsinline preload="none" aria-label="Planned trajectory of our model on a recorded drive"></video></div>
+      <div class="dv-stage"><video id="dv-v" muted playsinline preload="none" aria-label="Planned trajectory of our model on a recorded drive"></video></div>
       <div class="dv-thumbs" id="dv-thumbs"></div>
       <p class="table-note dv-note">Open-loop replay of recorded drives: our model's planned trajectory (colored, predicted every frame at 10 Hz and smoothed over ±0.4 s for display) against the human driver (dashed). Waymo Open Dataset (WOD-E2E) and NAVSIM / nuPlan.</p>
     </div>
@@ -373,7 +372,7 @@
     function stop() { clearInterval(timer); timer = 0; }
     function play() { stop(); show(0); var k = 0; timer = setInterval(function () { k++; show(k); if (k >= 3) stop(); }, 1500); }
     steps.forEach(function (b, k) { b.onclick = function () { stop(); show(k); }; });
-    document.getElementById('scale-replay').onclick = play;
+
     show(3);
     if ('IntersectionObserver' in window && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.45 });
@@ -530,10 +529,18 @@ document.addEventListener('DOMContentLoaded', function () {
       x[0].style.transform = 'translateY(' + (x[1] * ROW) + 'px)'; x[0].style.opacity = 1; x[0].querySelector('.pc-b').style.width = 'calc((100% - 84px) * ' + x[2].toFixed(4) + ')'; }); }); });
     document.getElementById('ssl-unit').textContent = t.unit;
   }
-  document.querySelectorAll('#ssl-tabs .tt-b').forEach(function (x, _, all) { x.onclick = function () {
-    all.forEach(function (y) { y.classList.toggle('on', y === x); y.setAttribute('aria-selected', y === x); }); show(+x.dataset.k);
-  }; });
-  show(0);
+  // tabs advance every 5 s while the chart is on screen (a bar fills under the active tab); a click on any tab stops the rotation
+  var seg = document.getElementById('ssl-tabs'), tabs = seg.querySelectorAll('.tt-b'), curK = 0, auto = true, seen = false, left = 5000, last = 0;
+  function sel(k) { curK = k; left = 5000; tabs.forEach(function (y, j) { y.classList.toggle('on', j === k); y.setAttribute('aria-selected', j === k); y.style.setProperty('--p', 0); }); show(k); }
+  tabs.forEach(function (x, j) { x.onclick = function () { auto = false; seg.classList.remove('auto'); sel(j); }; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: 0.3 }).observe(root); else seen = true;
+  seg.classList.add('auto');
+  (function tick(now) {
+    var dt = last ? Math.min(100, now - last) : 0; last = now;
+    if (auto && seen && !document.hidden) { left -= dt; if (left <= 0) sel((curK + 1) % tabs.length); tabs[curK].style.setProperty('--p', (1 - left / 5000).toFixed(3)); }
+    requestAnimationFrame(tick);
+  })(0);
+  sel(0);
 });
 </script>
 <script>
@@ -691,7 +698,7 @@ function initPoseViewer() {
   if (ALL) document.getElementById('pose-switch').classList.add('ps-all');
   var clips = ORDER.map(function (f) { return POSE_CLIPS.filter(function (c) { return c.file === f; })[0]; }).filter(Boolean);
   var NAMES = { droid: 'Robot wrist', ego: 'Human wrist', rh: 'RH20T' };
-  var bg = vid(), wr = vid(), wr2 = vid(), g = null, cache = {}, method = 'ours', cur = -1, ctx = cv.getContext('2d'), lastF = -1, lastKey = '';
+  var bg = vid(), wr = vid(), wr2 = vid(), g = null, cache = {}, method = 'all', cur = -1, plays = 0, ctx = cv.getContext('2d'), lastF = -1, lastKey = '';
   var wbox = document.getElementById('ps-wrists'), wps = wbox.querySelectorAll('.ps-w'); wps[0].insertBefore(wr, wps[0].firstChild); wps[1].insertBefore(wr2, wps[1].firstChild);
   var thumbs = document.getElementById('ps-thumbs'), tEls = [];
   ['droid', 'ego', 'rh'].forEach(function (cat) {
@@ -713,8 +720,13 @@ function initPoseViewer() {
       document.querySelectorAll('#pose-switch .ps-m').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); });
     };
   });
+  bg.loop = false;   // play each clip twice, then move to the next one
+  bg.addEventListener('ended', function () {
+    if (++plays < 2) { bg.currentTime = 0; wr.currentTime = 0; if (wr2.src) wr2.currentTime = 0; bg.play().catch(function () {}); }
+    else pick((cur + 1) % clips.length);
+  });
   function pick(i) {
-    if (i === cur) return; cur = i; var c = clips[i], base = 'static/video/pose_v5/' + c.file;
+    if (i === cur) return; cur = i; plays = 0; var c = clips[i], base = 'static/video/pose_v5/' + c.file;
     tEls.forEach(function (t, k) { t.classList.toggle('on', k === i); });
     if (ALL) { var f = function (v) { return Array.isArray(v) ? v.map(function (x) { return x.toFixed(2); }).join(' / ') : v.toFixed(2); };
       document.getElementById('ps-info').textContent = c.file + '  \u00b7  #' + c.rank + '  \u00b7  ' + c.label + '  \u00b7  ATE cm  ours ' + f(c.ate.ours) + '   VGGT-\u03a9 ' + f(c.ate.vggt_omega) + '   \u03c03 ' + f(c.ate.pi3); }
@@ -828,6 +840,9 @@ GROUPS.forEach((g) => {
   });
 });
 new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { show(); o.disconnect(); } }, { rootMargin: '300px' }).observe($('t4d-viewer'));
+// play each clip once, then move to the next scene; pause while off screen
+vEl.addEventListener('ended', () => { const bs = document.querySelectorAll('#track3d .t4d-scene'); bs[(SCENES.indexOf(cur) + 1) % bs.length].click(); });
+new IntersectionObserver((es) => { if (!vEl.dataset.src) return; if (es[0].isIntersecting) vEl.play().catch(() => {}); else vEl.pause(); }, { threshold: 0.1 }).observe(vEl);
 $('t4d-play').onclick = () => setPlay(!viewer.playing);
 $('t4d-scrub').addEventListener('input', (e) => { viewer.dragging = true; setPlay(false); viewer.setFrame(+e.target.value); });
 $('t4d-scrub').addEventListener('change', () => { viewer.dragging = false; });
@@ -840,8 +855,9 @@ $('t4d-reset').onclick = () => viewer.resetView();
   var v = document.getElementById('dv-v'), row = document.getElementById('dv-thumbs'); if (!v) return;
   var C = [['navsim10_vegas_uturn', 'U-turn'], ['waymo_4e9f3d7a', 'Night intersection'], ['navsim10_boston_peds', 'Pedestrians'], ['waymo_c383a9ab', 'Hill turns'],
            ['navsim10_sg_turn', 'Left-hand traffic'], ['waymo_1afa50ee', 'Construction zone'], ['navsim10_pitt_turn', 'Intersection turn'], ['waymo_0414d4f6', 'Cyclists']];
-  var base = 'static/video/driving/', bs = [];
-  function pick(i) { bs.forEach(function (b, k) { b.classList.toggle('on', k === i); }); v.poster = base + C[i][0] + '.jpg'; v.src = base + C[i][0] + '.mp4'; v.play().catch(function () {}); }
+  var base = 'static/video/driving/', bs = [], cur = 0;
+  v.addEventListener('ended', function () { pick((cur + 1) % C.length); });   // play each drive once, then the next one
+  function pick(i) { cur = i; bs.forEach(function (b, k) { b.classList.toggle('on', k === i); }); v.poster = base + C[i][0] + '.jpg'; v.src = base + C[i][0] + '.mp4'; v.play().catch(function () {}); }
   C.forEach(function (c, i) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'dv-t';
     b.innerHTML = '<img src="' + base + c[0] + '.jpg" alt="" loading="lazy"><span>' + c[1] + '</span>'; b.onclick = function () { pick(i); }; row.appendChild(b); bs.push(b);
