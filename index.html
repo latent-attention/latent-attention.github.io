@@ -723,8 +723,11 @@ function initPoseViewer() {
   bg.loop = false;   // play each clip twice, then move to the next one
   bg.addEventListener('ended', function () {
     if (++plays < 2) { bg.currentTime = 0; wr.currentTime = 0; if (wr2.src) wr2.currentTime = 0; bg.play().catch(function () {}); }
-    else pick((cur + 1) % clips.length);
+    else { var k = SEQ.indexOf(cur); pick(SEQ[(k + 1) % SEQ.length]); }
   });
+  // auto-play order alternates robot wrist / human wrist (the thumbnail rows stay grouped)
+  var SEQ = (function () { var a = [], b = [], o = [], n; clips.forEach(function (c, i) { (c.cat === 'droid' ? a : b).push(i); }); n = Math.max(a.length, b.length);
+    for (var j = 0; j < n; j++) { if (j < a.length) o.push(a[j]); if (j < b.length) o.push(b[j]); } return o; })();
   function pick(i) {
     if (i === cur) return; cur = i; plays = 0; var c = clips[i], base = 'static/video/pose_v5/' + c.file;
     tEls.forEach(function (t, k) { t.classList.toggle('on', k === i); });
