@@ -38,9 +38,9 @@
     <a href="#driving">Driving</a>
     <a href="#BibTeX">Citation</a>
   </div>
-  <a class="site-nav-paper" aria-disabled="true" role="link">
+  <a class="site-nav-paper" href="https://arxiv.org/abs/2612.15965" target="_blank" rel="noopener">
     <i class="ai ai-arxiv" aria-hidden="true"></i>
-    <span>arXiv soon</span>
+    <span>arXiv</span>
   </a>
 </nav>
 
@@ -61,9 +61,9 @@
       Latent tokens that encode where every pixel moves between video frames, learned from 25,000 hours of unlabeled video and disentangled from appearance.
     </p>
     <div class="hero-actions" role="group" aria-label="Project links">
-      <a class="hero-action hero-action-primary hero-action-disabled" aria-disabled="true" role="link">
+      <a href="https://arxiv.org/abs/2612.15965" class="hero-action hero-action-primary" target="_blank" rel="noopener">
         <i class="ai ai-arxiv" aria-hidden="true"></i>
-        <span>Paper (soon)</span>
+        <span>Read Paper</span>
       </a>
     </div>
     <div class="publication-authors hero-authors">
@@ -256,16 +256,16 @@
               <table class="paper-table">
                 <thead><tr class="group"><th class="l" colspan="2">WOD-E2E (test)</th><th>ADE@3s &darr;</th><th>ADE@5s &darr;</th><th>RFS &uarr;</th></tr></thead>
                 <tbody>
-                  <tr><td class="l">Swin-Trajectory</td><td class="p">36M</td><td>1.21</td><td>2.81</td><td>7.54</td></tr>
-                  <tr><td class="l">DiffusionLTF</td><td class="p">60M</td><td>1.36</td><td>2.89</td><td>7.72</td></tr>
-                  <tr><td class="l">UniPlan</td><td class="p">60M</td><td>1.31</td><td>2.99</td><td class="second">7.78</td></tr>
-                  <tr><td class="l">LightEMMA</td><td class="p">8B*</td><td>1.71</td><td>3.74</td><td>6.52</td></tr>
-                  <tr><td class="l">NaiveEMMA</td><td class="p">3B</td><td>1.32</td><td>3.02</td><td>7.53</td></tr>
-                  <tr><td class="l">dVLM-AD</td><td class="p">8B*</td><td>1.29</td><td>3.02</td><td>7.63</td></tr>
-                  <tr><td class="l">HMVLM</td><td class="p">3B</td><td>1.33</td><td>3.07</td><td>7.74</td></tr>
-                  <tr><td class="l">MindVLA-U1</td><td class="p">2B*</td><td class="best">1.16</td><td class="second">2.67</td><td>7.77</td></tr>
-                  <tr><td class="l">Qwen-Drive-1.0</td><td class="p">5B</td><td class="second">1.19</td><td class="best">2.65</td><td class="second">7.78</td></tr>
                   <tr class="ours"><td class="l">Ours</td><td class="p">540M</td><td>1.23</td><td>2.77</td><td class="best">7.84</td></tr>
+                  <tr><td class="l">Qwen-Drive-1.0</td><td class="p">5B</td><td class="second">1.19</td><td class="best">2.65</td><td class="second">7.78</td></tr>
+                  <tr><td class="l">MindVLA-U1</td><td class="p">2B*</td><td class="best">1.16</td><td class="second">2.67</td><td>7.77</td></tr>
+                  <tr><td class="l">HMVLM</td><td class="p">3B</td><td>1.33</td><td>3.07</td><td>7.74</td></tr>
+                  <tr><td class="l">dVLM-AD</td><td class="p">8B*</td><td>1.29</td><td>3.02</td><td>7.63</td></tr>
+                  <tr><td class="l">NaiveEMMA</td><td class="p">3B</td><td>1.32</td><td>3.02</td><td>7.53</td></tr>
+                  <tr><td class="l">LightEMMA</td><td class="p">8B*</td><td>1.71</td><td>3.74</td><td>6.52</td></tr>
+                  <tr><td class="l">UniPlan</td><td class="p">60M</td><td>1.31</td><td>2.99</td><td class="second">7.78</td></tr>
+                  <tr><td class="l">DiffusionLTF</td><td class="p">60M</td><td>1.36</td><td>2.89</td><td>7.72</td></tr>
+                  <tr><td class="l">Swin-Trajectory</td><td class="p">36M</td><td>1.21</td><td>2.81</td><td>7.54</td></tr>
                 </tbody>
               </table>
             </div>
@@ -275,15 +275,15 @@
               <table class="paper-table">
                 <thead><tr class="group"><th class="l" colspan="2">NAVSIM v1.1 (navtest)</th><th>NC</th><th>DAC</th><th>EP</th><th>TTC</th><th>PDMS &uarr;</th></tr></thead>
                 <tbody>
-                  <tr><td class="l">TransFuser</td><td class="p">56M</td><td>97.7</td><td>92.8</td><td>79.2</td><td>92.8</td><td>84.0</td></tr>
-                  <tr><td class="l">DiffusionDrive</td><td class="p">60M</td><td>98.2</td><td>96.2</td><td>82.2</td><td>94.7</td><td>88.1</td></tr>
-                  <tr><td class="l">Epona</td><td class="p">2.5B</td><td>97.9</td><td>95.1</td><td>80.4</td><td>93.8</td><td>86.2</td></tr>
-                  <tr><td class="l">ReCogDrive</td><td class="p">8B</td><td>98.3</td><td>95.1</td><td>81.1</td><td>94.3</td><td>86.8</td></tr>
-                  <tr><td class="l">AutoVLA</td><td class="p">3B*</td><td>96.9</td><td>92.4</td><td>75.8</td><td>88.1</td><td>80.5</td></tr>
-                  <tr><td class="l">Qwen-Drive-1.0</td><td class="p">5B</td><td>98.4</td><td class="second">96.6</td><td>82.4</td><td>94.7</td><td>88.2</td></tr>
-                  <tr><td class="l">VGGDrive</td><td class="p">7B*</td><td class="second">98.6</td><td>96.3</td><td class="second">82.9</td><td class="second">95.6</td><td class="second">88.8</td></tr>
-                  <tr><td class="l">LFG</td><td class="p">1.5B</td><td>98.2</td><td>93.7</td><td>79.1</td><td>94.4</td><td>85.2</td></tr>
                   <tr class="ours"><td class="l">Ours</td><td class="p">540M</td><td class="best">99.1</td><td class="best">97.2</td><td class="best">83.7</td><td class="best">96.3</td><td class="best">90.0</td></tr>
+                  <tr><td class="l">LFG</td><td class="p">1.5B</td><td>98.2</td><td>93.7</td><td>79.1</td><td>94.4</td><td>85.2</td></tr>
+                  <tr><td class="l">VGGDrive</td><td class="p">7B*</td><td class="second">98.6</td><td>96.3</td><td class="second">82.9</td><td class="second">95.6</td><td class="second">88.8</td></tr>
+                  <tr><td class="l">Qwen-Drive-1.0</td><td class="p">5B</td><td>98.4</td><td class="second">96.6</td><td>82.4</td><td>94.7</td><td>88.2</td></tr>
+                  <tr><td class="l">AutoVLA</td><td class="p">3B*</td><td>96.9</td><td>92.4</td><td>75.8</td><td>88.1</td><td>80.5</td></tr>
+                  <tr><td class="l">ReCogDrive</td><td class="p">8B</td><td>98.3</td><td>95.1</td><td>81.1</td><td>94.3</td><td>86.8</td></tr>
+                  <tr><td class="l">Epona</td><td class="p">2.5B</td><td>97.9</td><td>95.1</td><td>80.4</td><td>93.8</td><td>86.2</td></tr>
+                  <tr><td class="l">DiffusionDrive</td><td class="p">60M</td><td>98.2</td><td>96.2</td><td>82.2</td><td>94.7</td><td>88.1</td></tr>
+                  <tr><td class="l">TransFuser</td><td class="p">56M</td><td>97.7</td><td>92.8</td><td>79.2</td><td>92.8</td><td>84.0</td></tr>
                 </tbody>
               </table>
             </div>
@@ -294,7 +294,6 @@
   </div>
 </section>
 
-<!-- Abstract section removed from the page (kept here):
 <section class="section content-section" id="abstract">
   <div class="container is-max-desktop">
     <div class="section-heading is-centered">
@@ -314,7 +313,6 @@
     </div>
   </div>
 </section>
--->
 
 <script>
 (function () {
@@ -388,7 +386,6 @@
       <p class="section-eyebrow">Citation</p>
       <h2 class="title is-3">BibTeX</h2>
     </div>
-    <!-- TODO: restore the BibTeX block below once the arXiv version is up (add eprint/arXiv id).
     <div class="bibtex-shell">
       <button class="copy-bibtex-btn" type="button" onclick="copyBibtex(this)">
         <i class="fas fa-copy" aria-hidden="true"></i>
@@ -397,13 +394,9 @@
       <pre class="bibtex-container"><code id="bibtex-code">@article{Wang2026LatentAttention,
   author  = {Wang, Zhengqing and Li, Samuel and Kachana, Pujith and Huang, Jiahui and Zhang, Fuyang and Yang, Jiezhi and Rebain, Daniel and Chidananda, Prajwal and Nair, Saurabh and Brown, Matthew and Furukawa, Yasutaka},
   title   = {Latent Attention Models: Self-Supervised Representation Learning for Geometry Foundation Models},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.15965},
   year    = {2026},
 }</code></pre>
-    </div>
-    -->
-    <div class="bibtex-shell bibtex-todo">
-      <pre class="bibtex-container"><code>% BibTeX coming soon, once the paper is on arXiv.</code></pre>
     </div>
   </div>
 </section>
